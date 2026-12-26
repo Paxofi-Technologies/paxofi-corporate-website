@@ -22,7 +22,7 @@ Enquiries, applications, staff accounts, passwords, two-factor codes, uploaded f
 | `database-upgrade-{{VERSION}}.sql` | Adds the two services, and anything missed from earlier releases |
 | `paxofi-api-runtime-{{VERSION}}.zip` | The API |
 | `paxofi-corporate-website-{{VERSION}}.zip` | The website. Used **twice** on live: for paxofi.com and for careers.paxofi.com |
-| `database-install-{{VERSION}}.sql` | Only for creating a new staging copy. **Never import it into the live database** |
+| `database-install-{{VERSION}}.sql` | Only for creating a new staging copy, in an **empty** database. **Never import it into the live database** |
 | `SHA256SUMS` | Optional: fingerprints for checking that the files arrived intact |
 
 ## Before you start
@@ -92,6 +92,8 @@ If something looks wrong, stop here. The live site has not been touched.
 3. **Check:** click the table `services` → **Browse**. *Mobile App Development* and *IT Consultation* are in the list. In the table `schema_migrations`, the last row is `025_mobile_and_it_consultation_services`.
 
 The import is safe to run again. It never overwrites wording you changed in the staff area. The current website keeps working with the upgraded database, so you can pause here.
+
+The database files work on both **MariaDB** and **MySQL**.
 
 If it shows an error, stop and keep the message. Do not continue to Step 3.
 
@@ -185,6 +187,7 @@ Use a private window. Tick each line.
 |---|---|
 | `release.txt` still shows the old version | Open `RELEASE.txt` in the app folder. If it is old, the new folder was moved *inside* the old one: move it out to `/home/paxoalhu` and restart the app. |
 | `release.txt` is new, but pages look old | Reload with Ctrl F5. If they still look old: Cloudflare → **Caching → Purge Everything**. |
+| The database import stops with *#1064 … near 'IF NOT EXISTS'* | That file is from an older release, which worked on MariaDB only. Leave the database as it is and import `database-upgrade-{{VERSION}}.sql` into it: it finishes the job. |
 | *503* or *Incomplete response* | Setup Node.js App → **Restart**. Check the startup file is `app.js`. The reason is in `stderr.log` in the app folder. |
 | careers.paxofi.com shows the main website | `SITE_SECTION` = `careers` is missing from the careers app. Add it, **Save**, **Restart**. |
 | API says *The service is misconfigured* | `.env` was not copied (Step 4), or a line in it is not `NAME=value`. The exact line is in `paxofi-api-runtime/backend/public/error_log`. |

@@ -15,7 +15,7 @@ use RuntimeException;
  * hand from 001–003) are adopted once with baseline(): it records the given
  * versions as applied without executing them.
  *
- * MariaDB commits DDL implicitly, so a migration is not atomic: if one fails
+ * MariaDB and MySQL commit DDL implicitly, so a migration is not atomic: if one fails
  * part-way, fix forward with a new migration (see database/README.md).
  */
 final class Migrator
@@ -121,7 +121,7 @@ final class Migrator
         $available = $this->available();
         $done = [];
         foreach ($this->pending() as $version) {
-            foreach (self::statements((string) file_get_contents($available[$version])) as $statement) {
+            foreach (self::statements(PortableSql::rewrite((string) file_get_contents($available[$version]))) as $statement) {
                 $this->pdo->exec($statement);
             }
             $this->record($version, $available[$version], baseline: false);

@@ -675,3 +675,9 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 - **Where it lives:** `frontend/app/admin/admin.css`, scoped to `.admin` and loaded only there; `components/admin/StaffShell.tsx` and `staff-nav.ts` hold the frame and menu. `prefers-reduced-motion` turns all movement off.
 - **Checks:** `assertAccessible` now waits for scrolling and transitions to finish, because it sometimes measured colours halfway through a change.
 - **Release:** `ops/SETUP-GUIDE-NEW-DESIGN.template.md` is the short installation guide for the release that ships D-036 to D-038; `package-release.sh` adds it to the release folder. No new settings; migration 025 is the only database change since D-035.
+
+## D-039 — The database may be MariaDB or MySQL (26 Dec 2026)
+
+- **Decision (product owner):** the website must work on both. An import on a MySQL server stopped at migration 005 with error 1064, because `ALTER TABLE … IF NOT EXISTS` exists only in MariaDB.
+- **How:** applied migrations are never edited. `Paxofi\CorporateWebsite\Database\PortableSql` rewrites those clauses when the runner applies them and when `package-release.sh` writes the phpMyAdmin files. Both servers get the same SQL, and it stays safe to import twice.
+- **Checks:** CI runs the integration tests on MariaDB 11.4 and MySQL 8.4.

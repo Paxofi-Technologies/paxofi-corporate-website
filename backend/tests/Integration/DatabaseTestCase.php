@@ -8,6 +8,7 @@ use PDO;
 use Paxofi\Core\Configuration\Environment;
 use Paxofi\CorporateWebsite\Database\Connection;
 use Paxofi\CorporateWebsite\Database\Migrator;
+use Paxofi\CorporateWebsite\Database\PortableSql;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,7 +46,7 @@ abstract class DatabaseTestCase extends TestCase
             if (strcmp(substr($version, 0, 3), self::PRODUCTION_BASELINE) > 0) {
                 break;
             }
-            foreach (Migrator::statements((string) file_get_contents($file)) as $statement) {
+            foreach (Migrator::statements(PortableSql::rewrite((string) file_get_contents($file))) as $statement) {
                 $server->exec($statement);
             }
         }
@@ -109,7 +110,7 @@ abstract class DatabaseTestCase extends TestCase
 
     protected static function applySqlFile(string $file): void
     {
-        foreach (Migrator::statements((string) file_get_contents($file)) as $statement) {
+        foreach (Migrator::statements(PortableSql::rewrite((string) file_get_contents($file))) as $statement) {
             self::$pdo->exec($statement);
         }
     }
