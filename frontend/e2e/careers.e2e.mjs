@@ -4,7 +4,7 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { assertAccessible, startHarness } from "./harness.mjs";
+import { assertAccessible, assertSteadyAtEdge, startHarness } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_PORT || 3123) + 6;
 const API_PORT = PORT + 1;
@@ -86,6 +86,7 @@ describe("careers site", () => {
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://careers.paxofi.com");
     await page.getByRole("link", { name: "Software Engineer Fellow" }).waitFor();
     assert.equal(await page.locator(".role-card").count(), 3, "roles are grouped by role family: Software Engineer (Fellow, Intern), HR Officer and Content & Communications");
+    await assertSteadyAtEdge(page, page.locator(".role-card").first(), "role card");
     await page.getByRole("link", { name: "Software Engineer Intern: view role and apply" }).waitFor();
     await page.getByRole("link", { name: "Content & Communications Volunteer: view role and apply" }).waitFor();
     await page.getByText("Cohort 1 applications close on Sunday 15 November 2026").waitFor();

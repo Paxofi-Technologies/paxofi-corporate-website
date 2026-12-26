@@ -4,7 +4,7 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { assertAccessible, startHarness } from "./harness.mjs";
+import { assertAccessible, assertSteadyAtEdge, startHarness } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_PORT || 3123) + 14;
 const API_PORT = PORT + 1;
@@ -90,7 +90,9 @@ describe("resources", () => {
 
     await page.goto(`${BASE}/admin/media`);
     const card = page.locator(".media-card", { hasText: "paxofi-pay-brochure.pdf" });
+    await assertSteadyAtEdge(page, card, "media card");
     await card.getByText("Resources page: not listed").click();
+    await assertSteadyAtEdge(page, card.getByRole("button", { name: "List on the Resources page" }), "staff button");
     await card.getByLabel(/^Short description/).fill("How Paxofi Pay keeps payments certain.");
     await card.getByRole("button", { name: "List on the Resources page" }).click();
     await card.getByText("Choose a category for the Resources page.").waitFor();

@@ -2642,3 +2642,19 @@ textarea:focus-visible {
     min-width: 0;
   }
 }
+
+/* Things that lift on hover. Without this, a pointer on the bottom edge falls off
+   as they rise, they drop back under it, and they tremble for as long as it stays.
+   The strip below keeps the pointer on them; will-change makes them its container. */
+:is(.button, .icon-card, .role-card, .sector, .media-card, .staff-tile, .board__card, .overview__waiting a):hover {
+  will-change: transform;
+}
+:is(.button, .icon-card, .role-card, .sector, .media-card, .staff-tile, .board__card, .overview__waiting a):hover::before {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
+}
+.service-rows .icon-card:hover::before {
+  content: none;
+}
