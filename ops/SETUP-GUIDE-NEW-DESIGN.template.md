@@ -54,7 +54,7 @@ Enquiries, applications, staff accounts, passwords, two-factor codes, uploaded f
 | | `CAREERS_SITE_URL` | `https://careers.paxofi.com` |
 | | `NEXT_PUBLIC_SITE_URL` | `https://paxofi.com` |
 
-If something in these tables is missing because it was never set up, do its step in the full `DEPLOYMENT-GUIDE.md` first: two-factor is Step 8, uploads Step 10, email and backups Step 10c, careers Step 10d, the move to paxofi.com Step 10m and staging Step 11.
+If something in these tables is missing because it was never set up, do its step in the full deployment guide (`DEPLOYMENT-GUIDE-{{VERSION}}.pdf`) first: two-factor is Step 8, uploads Step 10, email and backups Step 10c, careers Step 10d, the move to paxofi.com Step 10m and staging Step 11.
 
 ---
 
