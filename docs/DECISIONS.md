@@ -674,3 +674,4 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 - **Unchanged:** roles and permissions, two-factor sign-in, sessions, the audit log and the Content-Security-Policy.
 - **Where it lives:** `frontend/app/admin/admin.css`, scoped to `.admin` and loaded only there; `components/admin/StaffShell.tsx` and `staff-nav.ts` hold the frame and menu. `prefers-reduced-motion` turns all movement off.
 - **Checks:** `assertAccessible` now waits for scrolling and transitions to finish, because it sometimes measured colours halfway through a change.
+- **Release:** `ops/SETUP-GUIDE-NEW-DESIGN.template.md` is the short installation guide for the release that ships D-036 to D-038; `package-release.sh` adds it to the release folder. No new settings; migration 025 is the only database change since D-035.
