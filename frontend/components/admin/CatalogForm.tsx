@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useAdmin } from "./AdminContext";
+import { ArtDefs } from "@/components/Art";
 import { IndustryCard, ProductCard, ServiceCard } from "@/components/CatalogCards";
 import { FieldShell } from "./AdminForm";
 import Link from "next/link";
@@ -319,7 +320,10 @@ export function CatalogForm({
       <section className="admin-preview" aria-labelledby="preview-heading">
         <h2 id="preview-heading">Preview</h2>
         <p className="form-note">How it looks on the {products ? "Products" : industries ? "Industries" : "Services"} page.</p>
-        {products ? <ProductCard item={preview} headingLevel={3} /> : industries ? <IndustryCard item={preview} preview /> : <ServiceCard item={preview} />}
+        <div className="site site--preview">
+          <ArtDefs />
+          {products ? <ProductCard item={preview} headingLevel={3} /> : industries ? <IndustryCard item={preview} preview /> : <ServiceCard item={preview} />}
+        </div>
         {industries && paragraphs(values.description).length > 0 && (
           <div className="prose admin-preview__text">
             {paragraphs(values.description).map((paragraph) => (

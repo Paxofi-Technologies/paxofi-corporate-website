@@ -68,7 +68,7 @@ cPanel → **phpMyAdmin** → click `paxoalhu_corporate` on the left → **Expor
 1. phpMyAdmin → click `paxoalhu_corporate` → **Import**.
 2. **Choose file** → `database-upgrade-{{VERSION}}.sql`. Leave the other options at their defaults (character set *utf-8*, *Enable foreign key checks* ticked) → **Import**.
 3. You should see a green *"Import has been successfully finished"* message.
-4. Check: click the database name → the **Structure** list shows every table as **InnoDB** with collation **utf8mb4_unicode_ci**. `products` has **2** rows, `services` **6**, `roles` **2** (`administrator`, `business_development`), there is a `login_attempts` table, and there are `recovery_codes` and `catalog_revisions` tables, and `schema_migrations` lists the migrations up to the latest one (`009_editable_catalog` or later).
+4. Check: click the database name → the **Structure** list shows every table as **InnoDB** with collation **utf8mb4_unicode_ci**. `products` has at least **3** rows, `services` at least **8** (D-036 adds *Mobile App Development* and *IT Consultation*), `roles` **3** (`administrator`, `business_development`, `human_resources`), there is a `login_attempts` table, and there are `recovery_codes` and `catalog_revisions` tables, and `schema_migrations` lists the migrations up to the latest one (`025_mobile_and_it_consultation_services` or later).
 
 The import is safe to run again if it is interrupted.
 
@@ -81,7 +81,7 @@ In File Manager turn on **Settings → Show Hidden Files (dotfiles)** first, so 
 3. Right-click the ZIP → **Extract** → into `/home/paxoalhu/release-{{VERSION}}` → **Extract Files**. You now have `release-{{VERSION}}/paxofi-api-runtime/`. Delete the ZIP.
 4. **Settings file (`.env`):**
    - If the current API already has one: open `/home/paxoalhu/paxofi-api-runtime/backend/`, right-click `.env` → **Copy** → destination `/release-{{VERSION}}/paxofi-api-runtime/backend` → **Copy File(s)**.
-   - First time only: in `release-{{VERSION}}/paxofi-api-runtime/backend/`, right-click `.env.example` → **Copy** → same folder, name `.env`. Then right-click `.env` → **Edit** and set `DB_USERNAME`, `DB_PASSWORD` (cPanel → MySQL Databases) and `CORS_ALLOWED_ORIGINS={{SITE_URL}}` → **Save Changes**.
+   - First time only: in `release-{{VERSION}}/paxofi-api-runtime/backend/`, right-click `.env.example` → **Copy** → same folder, name `.env`. Then right-click `.env` → **Edit** and set `DB_USERNAME`, `DB_PASSWORD` (cPanel → MySQL Databases) and `CORS_ALLOWED_ORIGINS={{SITE_URL}},https://careers.paxofi.com` → **Save Changes**.
    - Right-click `.env` → **Change Permissions** → `600`.
 5. **Swap (about one minute of API downtime):**
    - In the home folder, right-click `paxofi-api-runtime` → **Rename** → `paxofi-api-runtime-old-{{VERSION}}`.
@@ -95,7 +95,7 @@ In File Manager turn on **Settings → Show Hidden Files (dotfiles)** first, so 
 ## Step 4 — Deploy the website (10 minutes)
 
 1. File Manager → open `release-{{VERSION}}` → **Upload** → `paxofi-corporate-website-{{VERSION}}.zip` → back → right-click it → **Extract** into `/home/paxoalhu/release-{{VERSION}}`. You now have `release-{{VERSION}}/paxofi-corporate-website/`. Delete the ZIP.
-2. cPanel → **Setup Node.js App** → find the app for `corporate.paxofi.com` → **Stop App**.
+2. cPanel → **Setup Node.js App** → find the app for `paxofi.com` (application root `paxofi-corporate-website`) → **Stop App**.
 3. **Swap:** in the home folder, rename `paxofi-corporate-website` → `paxofi-corporate-website-old-{{VERSION}}`. Then open `release-{{VERSION}}`, right-click `paxofi-corporate-website` → **Move** → destination `/` → **Move File(s)**.
 4. Back in **Setup Node.js App** → **Edit** (pencil) on the app:
    - Node.js version: **22**
@@ -464,7 +464,7 @@ The careers site (Step 10d) is updated with every release on live, from the same
 | API `/health` gives *404 Not Found* (HTML page) | API domain document root is not `paxofi-api-runtime/backend/public` (Step 0), or `public/.htaccess` is missing (enable *Show Hidden Files*; re-extract if needed) — then redo Step 3.6. |
 | `/readiness` shows `"database":false` | `DB_*` values in `.env` are wrong, or the database user lacks privileges on `paxoalhu_corporate` (cPanel → MySQL Databases). |
 | Contact form fails and the address bar shows **Not secure** / `http://` (console: *blocked by CORS policy* from origin `http://…`) | The site is being served without HTTPS. Step 0 *HTTPS*: valid certificate (Run AutoSSL) and **Force HTTPS Redirect** on. Do not add `http://` to `CORS_ALLOWED_ORIGINS`. |
-| Contact form says *"We could not send your enquiry"*; the browser console (F12) mentions **CORS** | `CORS_ALLOWED_ORIGINS` in the API `.env` must be exactly `{{SITE_URL}}` (no trailing slash). |
+| Contact form says *"We could not send your enquiry"*; the browser console (F12) mentions **CORS** | `CORS_ALLOWED_ORIGINS` in the API `.env` must be exactly `{{SITE_URL}},https://careers.paxofi.com` (no spaces, no trailing slashes). |
 | Careers application says *We could not send your application* and the console mentions **CORS** | `CORS_ALLOWED_ORIGINS` must also list `https://careers.paxofi.com` (Step 10d.3). |
 | Careers page says *We could not load the open roles* | The careers Node.js app's `API_BASE_URL` is wrong or the API is down; check `/api/v1/readiness`. |
 | CV upload says *CV uploads are not available right now* | `MEDIA_STORAGE_PATH` is missing in the API `.env` (Step 10). The API creates `applications/` inside it by itself. |
@@ -473,7 +473,7 @@ The careers site (Step 10d) is updated with every release on live, from the same
 | Website still shows the previous release (`/release.txt` shows the old version, or old pages appear after a restart) | Check `paxofi-corporate-website/RELEASE.txt` in File Manager. If it is old, the new folder was moved *inside* the old one: rename the outer folder to `…-old-{{VERSION}}`, move the inner `paxofi-corporate-website` to `/`, then **Restart**. If `RELEASE.txt` is new but pages are old, the server cache is serving copies of an earlier release: do the one-time cache step below. |
 | Website shows *503* / *Incomplete response* | The Node app is stopped or failed: Setup Node.js App → **Start**/**Restart**; check `stderr.log` in `paxofi-corporate-website/`. Make sure the startup file is `app.js`. |
 | `/admin/setup` says *Setup is not available* | An account already exists (sign in at `/admin/login`), or `ADMIN_SETUP_TOKEN` is missing or shorter than 32 characters in the API `.env` (Step 7). |
-| Staff sign-in says *The admin service could not be reached* | Same causes as a CORS contact-form failure: HTTPS on both domains, `CORS_ALLOWED_ORIGINS` exactly `{{SITE_URL}}`, `API_BASE_URL` set on the Node app. |
+| Staff sign-in says *The admin service could not be reached* | Same causes as a CORS contact-form failure: HTTPS on both domains, `CORS_ALLOWED_ORIGINS` exactly `{{SITE_URL}},https://careers.paxofi.com`, `API_BASE_URL` set on the Node app. |
 | Staff are sent back to *Sign in* straight after signing in | The browser did not keep the session cookie: the API must be opened over `https://` and `APP_ENV` must be `production`. Check that the API domain is a subdomain of the same site (`api.paxofi.com` next to `corporate.paxofi.com`). |
 | Two-factor page says *not available yet* | `MFA_ENCRYPTION_KEY` is missing from the API `.env`, or shorter than 32 characters (Step 8). |
 | *That code is not valid* although the app shows it | The phone's clock is wrong: turn on automatic date and time on the phone. Each code also works only once, so wait for the next one. |

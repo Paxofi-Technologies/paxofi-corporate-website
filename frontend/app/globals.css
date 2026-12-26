@@ -1320,83 +1320,6 @@ textarea:focus-visible {
   min-height: 100vh;
   background: var(--light-gray);
 }
-.admin-bar {
-  background: var(--navy);
-  color: var(--white);
-}
-/* Two rows: brand and the signed-in person on top, the menu underneath on its
-   own line, so adding pages never wraps it awkwardly. */
-.admin-bar__inner {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 12px 20px 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-}
-.admin-brand {
-  text-decoration: none;
-}
-.admin-badge {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--on-dark-muted);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  padding: 4px 10px;
-}
-.admin-nav {
-  order: 3;
-  flex: 1 0 100%;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  /* On narrow screens the menu scrolls sideways instead of wrapping. */
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.admin-nav ul {
-  display: flex;
-  gap: 4px;
-  list-style: none;
-  margin: 0;
-  padding: 6px 0;
-}
-.admin-nav a {
-  display: inline-block;
-  white-space: nowrap;
-  padding: 10px 14px;
-  border-radius: 10px;
-  color: var(--white);
-  font-weight: 600;
-  text-decoration: none;
-}
-.admin-nav a:hover,
-.admin-nav a[aria-current="page"] {
-  background: rgba(255, 255, 255, 0.12);
-}
-.admin-nav a[aria-current="page"] {
-  box-shadow: inset 0 -3px 0 var(--sky-blue);
-}
-.admin-user {
-  order: 2;
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-weight: 600;
-}
-.admin-user__role {
-  display: block;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--on-dark-muted);
-}
-.admin-signout {
-  min-height: 40px;
-  padding: 8px 16px;
-}
 .admin-main {
   max-width: 1240px;
   margin: 0 auto;
@@ -1534,11 +1457,6 @@ textarea:focus-visible {
   display: block;
   font-size: 14px;
   color: var(--muted);
-  overflow-wrap: anywhere;
-}
-.admin-excerpt {
-  max-width: 460px;
-  color: var(--text);
   overflow-wrap: anywhere;
 }
 .status-pill {
@@ -1715,9 +1633,6 @@ textarea:focus-visible {
 @media (max-width: 860px) {
   .admin-detail {
     grid-template-columns: 1fr;
-  }
-  .admin-user {
-    gap: 10px;
   }
   .admin-title {
     font-size: 26px;
@@ -1962,12 +1877,6 @@ textarea:focus-visible {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.chart-bar {
-  fill: var(--paxofi-blue);
-}
-.chart-bar--active {
-  fill: var(--blue-strong);
-}
 .chart-tooltip {
   position: absolute;
   top: 0;
@@ -2088,28 +1997,6 @@ textarea:focus-visible {
 }
 
 /* careers.paxofi.com (D-018) */
-.careers-badge {
-  margin-left: 10px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #e6f8f1;
-  color: #046c4e;
-  font-size: 13px;
-  font-weight: 600;
-  vertical-align: middle;
-}
-.careers-nav .brand {
-  display: inline-flex;
-  align-items: center;
-}
-.careers-nav nav a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.careers-hero-points {
-  margin: 20px 0 28px;
-}
 .role-cards {
   list-style: none;
   margin: 0;
@@ -2138,27 +2025,8 @@ textarea:focus-visible {
 .role-card h3 {
   margin: 4px 0 0;
 }
-.role-card h3 a {
-  color: var(--ink);
-  text-decoration: none;
-}
-/* The whole card is the link target; the heading link stays the accessible name. */
-.role-card h3 a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius);
-}
 .role-card p {
   margin: 0;
-}
-.role-card .text-link {
-  margin-top: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--blue-strong);
-  font-weight: 600;
 }
 /* A role family with one link per engagement type (Fellow, Intern, Volunteer). */
 .role-card--group:hover,
@@ -2198,15 +2066,6 @@ textarea:focus-visible {
   border-radius: var(--radius-sm);
   background: #eef4ff;
   color: var(--ink);
-}
-.engagement-badge {
-  justify-self: start;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--navy);
-  color: var(--white);
-  font-size: 13px;
-  font-weight: 600;
 }
 .role-code {
   justify-self: start;
@@ -2327,53 +2186,7 @@ textarea:focus-visible {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--blue-strong);
 }
-.careers-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 32px;
-  padding-bottom: 32px;
-}
-.careers-footer p {
-  max-width: 420px;
-  margin-top: 16px;
-}
-.careers-footer ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-.careers-footer a {
-  color: var(--white);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
 @media (max-width: 860px) {
-  .careers-nav {
-    height: auto;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 12px 0;
-  }
-  .careers-nav nav {
-    position: static;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 2px;
-    padding: 0;
-    margin: 0 -10px;
-    border: 0;
-    box-shadow: none;
-    background: transparent;
-  }
-  .careers-nav nav a {
-    font-size: 15px;
-    padding: 8px 10px;
-  }
   .role-detail {
     grid-template-columns: 1fr;
   }
@@ -2828,4 +2641,20 @@ textarea:focus-visible {
   .review-actions {
     min-width: 0;
   }
+}
+
+/* Things that lift on hover. Without this, a pointer on the bottom edge falls off
+   as they rise, they drop back under it, and they tremble for as long as it stays.
+   The strip below keeps the pointer on them; will-change makes them its container. */
+:is(.button, .icon-card, .role-card, .sector, .media-card, .staff-tile, .board__card, .overview__waiting a):hover {
+  will-change: transform;
+}
+:is(.button, .icon-card, .role-card, .sector, .media-card, .staff-tile, .board__card, .overview__waiting a):hover::before {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
+}
+.service-rows .icon-card:hover::before {
+  content: none;
 }

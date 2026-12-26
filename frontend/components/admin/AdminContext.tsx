@@ -13,12 +13,19 @@ type AdminContextValue = {
   setUser: (user: StaffUser | null) => void;
   /** Calls the admin API; a 401 (session expired or revoked) sends the user to sign in. */
   request: Request;
+  /** The waterfront city (drawn on the server), for the sign-in screens and the overview. */
+  scene?: React.ReactNode;
+  /** Rises after a change that alters lists and counts, so they load again. */
+  version: number;
+  changed: () => void;
 };
 
 const AdminContext = createContext<AdminContextValue | null>(null);
 
-export function AdminProvider({ apiBase, children }: { apiBase?: string; children: React.ReactNode }) {
+export function AdminProvider({ apiBase, scene, children }: { apiBase?: string; scene?: React.ReactNode; children: React.ReactNode }) {
   const [user, setUser] = useState<StaffUser | null | undefined>(undefined);
+  const [version, setVersion] = useState(0);
+  const changed = useCallback(() => setVersion((v) => v + 1), []);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -44,7 +51,7 @@ export function AdminProvider({ apiBase, children }: { apiBase?: string; childre
     [apiBase, pathname, router],
   );
 
-  const value = useMemo(() => ({ apiBase, user, setUser, request }), [apiBase, user, request]);
+  const value = useMemo(() => ({ apiBase, user, setUser, request, scene, version, changed }), [apiBase, user, request, scene, version, changed]);
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 }
 

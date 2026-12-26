@@ -7,9 +7,12 @@ import ArticleBody from "@/components/ArticleBody";
 import { can, useAdmin } from "@/components/admin/AdminContext";
 import { FieldShell, FormStatus } from "@/components/admin/AdminForm";
 import { useMediaList } from "@/components/admin/CatalogForm";
+import Tabs from "@/components/admin/Tabs";
 import { NoAccess } from "@/components/admin/StaffShell";
 import { AdminApiError, type ArticleAdminDetail, type ArticleContentValues, formatDateTime, mediaHref } from "@/lib/admin-api";
 import { ARTICLE_CATEGORIES, readingMinutes } from "@/lib/articles";
+
+const VIEWS: { value: "write" | "preview"; label: string }[] = [{ value: "write", label: "Write" }, { value: "preview", label: "Preview" }];
 
 type Values = { title: string; category: ArticleContentValues["category"]; summary: string; body: string; author_name: string; image_id: string };
 const EMPTY: Values = { title: "", category: "insight", summary: "", body: "", author_name: "", image_id: "" };
@@ -133,10 +136,7 @@ export default function ArticleEditorView({ id }: { id: string | null }) {
       <FormStatus state="success" message={saved} />
       <FormStatus state="error" message={error} />
 
-      <div className="admin-tabs" role="group" aria-label="View">
-        <button type="button" className="admin-tab" aria-pressed={!preview} onClick={() => setPreview(false)}>Write</button>
-        <button type="button" className="admin-tab" aria-pressed={preview} onClick={() => setPreview(true)}>Preview</button>
-      </div>
+      <Tabs label="View" value={preview ? "preview" : "write"} options={VIEWS} onChange={(value) => setPreview(value === "preview")} />
 
       {preview ? (
         <section className="form-card admin-panel-gap article-preview" aria-label="Preview">

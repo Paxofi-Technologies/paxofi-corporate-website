@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Reply } from "lucide-react";
 import { can, useAdmin } from "@/components/admin/AdminContext";
-import { FieldShell, FormStatus } from "@/components/admin/AdminForm";
-import { NoAccess } from "@/components/admin/StaffShell";
+import { FormStatus } from "@/components/admin/AdminForm";
+import Drawer from "@/components/admin/Drawer";
 import { AdminApiError, ENQUIRY_STATUSES, formatDateTime, statusLabel } from "@/lib/admin-api";
 
 type Enquiry = {
@@ -21,11 +22,12 @@ type Enquiry = {
 };
 
 export default function EnquiryDetail({ id }: { id: string }) {
-  const { user, request } = useAdmin();
+  const { user, request, changed } = useAdmin();
+  const router = useRouter();
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
 
   useEffect(() => {
     if (!can(user, "enquiries.read")) return;
@@ -38,81 +40,65 @@ export default function EnquiryDetail({ id }: { id: string }) {
     };
   }, [user, request, id]);
 
-  if (!can(user, "enquiries.read")) return <NoAccess title="Enquiry" />;
+  // Without access the inbox behind says so.
+  if (!can(user, "enquiries.read")) return null;
 
-  async function updateStatus(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const status = String(new FormData(event.currentTarget).get("status") ?? "");
-    setBusy(true);
+  async function updateStatus(status: string) {
+    setBusy(status);
     setError("");
     setSaved("");
     try {
       const result = await request<Enquiry>(`/enquiries/${encodeURIComponent(id)}`, { method: "PATCH", body: { status } });
       setEnquiry(result.data);
       setSaved(`Status changed to “${statusLabel(result.data.status)}”.`);
+      changed();
     } catch (e) {
       setError(e instanceof AdminApiError ? e.message : "The status could not be changed.");
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   }
 
-  const back = <p><Link href="/admin/enquiries">← All enquiries</Link></p>;
-
+  const close = () => router.push("/admin/enquiries", { scroll: false });
   if (!enquiry) {
     return (
-      <>
-        {back}
-        <h1 className="admin-title">Enquiry</h1>
+      <Drawer title="Enquiry" onClose={close}>
         {error ? <FormStatus state="error" message={error} /> : <p role="status">Loading enquiry…</p>}
-      </>
+      </Drawer>
     );
   }
 
   const subject = encodeURIComponent("Re: your enquiry to Paxofi Technologies");
 
   return (
-    <>
-      {back}
-      <h1 className="admin-title">Enquiry from {enquiry.name}</h1>
-      <div className="admin-detail">
-        <section className="form-card" aria-labelledby="message-heading">
-          <h2 id="message-heading">Message</h2>
-          <p className="admin-message">{enquiry.message}</p>
-          <p>
-            <a className="button button--primary" href={`mailto:${enquiry.email}?subject=${subject}`}>Reply by email</a>
-          </p>
-        </section>
-        <aside className="form-card" aria-label="Details and status">
-          <h2>Details</h2>
-          <dl className="admin-dl">
-            <dt>Name</dt><dd>{enquiry.name}</dd>
-            <dt>Email</dt><dd><a href={`mailto:${enquiry.email}`}>{enquiry.email}</a></dd>
-            <dt>Company</dt><dd>{enquiry.company || "—"}</dd>
-            <dt>Received</dt><dd>{formatDateTime(enquiry.created_at)}</dd>
-            <dt>Status</dt><dd><span className="status-pill" data-status={enquiry.status}>{statusLabel(enquiry.status)}</span></dd>
-            <dt>Reference</dt><dd className="admin-mono">{enquiry.request_id || "—"}</dd>
-            <dt>IP address</dt><dd className="admin-mono">{enquiry.source_ip || "Cleared after 90 days"}</dd>
-            <dt>Browser</dt><dd className="admin-small">{enquiry.user_agent || "—"}</dd>
-          </dl>
-          {can(user, "enquiries.update") && (
-            <form className="contact-form" onSubmit={updateStatus}>
-              <FieldShell label="Change status">
-                {(props) => (
-                  <select name="status" defaultValue={enquiry.status} key={enquiry.status} {...props}>
-                    {ENQUIRY_STATUSES.map((s) => (
-                      <option key={s.value} value={s.value}>{s.label}</option>
-                    ))}
-                  </select>
-                )}
-              </FieldShell>
-              <FormStatus state="success" message={saved} />
-              <FormStatus state="error" message={error} />
-              <button className="button button--primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save status"}</button>
-            </form>
-          )}
-        </aside>
-      </div>
-    </>
+    <Drawer title={`Enquiry from ${enquiry.name}`} about={enquiry.company} name={enquiry.name} onClose={close}>
+      <p className="admin-message drawer__message">{enquiry.message}</p>
+      <a className="button button--primary" href={`mailto:${enquiry.email}?subject=${subject}`}><Reply size={19} aria-hidden="true" /> Reply by email</a>
+      <section aria-labelledby="status-heading">
+        <h3 id="status-heading">Status</h3>
+        {can(user, "enquiries.update") ? (
+          <div className="staff-choices" role="group" aria-labelledby="status-heading">
+            {ENQUIRY_STATUSES.map((s) => (
+              <button key={s.value} type="button" aria-pressed={enquiry.status === s.value} disabled={busy !== ""} onClick={() => enquiry.status !== s.value && updateStatus(s.value)}>
+                {busy === s.value ? "Saving…" : s.label}
+              </button>
+            ))}
+          </div>
+        ) : <p><span className="status-pill" data-status={enquiry.status}>{statusLabel(enquiry.status)}</span></p>}
+        <FormStatus state="success" message={saved} />
+        <FormStatus state="error" message={error} />
+      </section>
+      <section aria-labelledby="details-heading">
+        <h3 id="details-heading">Details</h3>
+        <dl className="admin-dl">
+          <dt>Email</dt><dd><a href={`mailto:${enquiry.email}`}>{enquiry.email}</a></dd>
+          <dt>Company</dt><dd>{enquiry.company || "—"}</dd>
+          <dt>Received</dt><dd>{formatDateTime(enquiry.created_at)}</dd>
+          <dt>Reference</dt><dd className="admin-mono">{enquiry.request_id || "—"}</dd>
+          <dt>IP address</dt><dd className="admin-mono">{enquiry.source_ip || "Cleared after 90 days"}</dd>
+          <dt>Browser</dt><dd className="admin-small">{enquiry.user_agent || "—"}</dd>
+        </dl>
+      </section>
+    </Drawer>
   );
 }

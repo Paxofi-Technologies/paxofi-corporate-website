@@ -4,7 +4,7 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { assertAccessible, startHarness } from "./harness.mjs";
+import { assertAccessible, assertSteadyAtEdge, startHarness } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_PORT || 3123) + 6;
 const API_PORT = PORT + 1;
@@ -86,6 +86,7 @@ describe("careers site", () => {
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://careers.paxofi.com");
     await page.getByRole("link", { name: "Software Engineer Fellow" }).waitFor();
     assert.equal(await page.locator(".role-card").count(), 3, "roles are grouped by role family: Software Engineer (Fellow, Intern), HR Officer and Content & Communications");
+    await assertSteadyAtEdge(page, page.locator(".role-card").first(), "role card");
     await page.getByRole("link", { name: "Software Engineer Intern: view role and apply" }).waitFor();
     await page.getByRole("link", { name: "Content & Communications Volunteer: view role and apply" }).waitFor();
     await page.getByText("Cohort 1 applications close on Sunday 15 November 2026").waitFor();
@@ -105,6 +106,22 @@ describe("careers site", () => {
     assert.match(sitemap, /https:\/\/careers\.paxofi\.com\/roles\/software-engineer-fellow/);
     assert.match(sitemap, /https:\/\/careers\.paxofi\.com\/privacy/);
     assert.equal((await fetch(`${BASE}/privacy`)).status, 200);
+  });
+
+  test("a role opens when it is clicked the moment it scrolls into view", async () => {
+    for (const wait of [20, 60, 120]) {
+      const page = await newPage();
+      await page.goto(BASE, { waitUntil: "networkidle" });
+      const at = await page.getByRole("link", { name: ROLE.title }).evaluate((link) => {
+        link.scrollIntoView({ behavior: "instant", block: "center" });
+        const box = link.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      });
+      await page.waitForTimeout(wait);
+      await page.mouse.click(at.x, at.y);
+      await page.waitForURL(`**/roles/${ROLE.slug}`, { timeout: 5000 });
+      await page.context().close();
+    }
   });
 
   test("a candidate applies with a CV and gets a reference", async () => {
@@ -247,6 +264,29 @@ describe("careers site", () => {
     await page.getByText("We could not find a certificate with that code.").waitFor();
     await page.goto(BASE + "/verify?code=not-a-code");
     await page.getByText("We could not find a certificate with that code.").waitFor();
+    await page.context().close();
+  });
+
+  test("the menu opens on a phone and closes after a choice (D-037)", async () => {
+    const page = await newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(BASE + "/");
+    const menu = page.getByRole("navigation", { name: "Careers" });
+    assert.equal(await menu.isVisible(), false);
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await assertAccessible(page, "careers menu on a phone");
+    await menu.getByRole("link", { name: "How we hire" }).click();
+    await page.waitForURL("**/#process");
+    assert.equal(await menu.isVisible(), false);
+    await page.context().close();
+  });
+
+  test("an unknown address keeps the careers menu, with no links to pages of the corporate site", async () => {
+    const page = await newPage();
+    const response = await page.goto(BASE + "/no-such-page");
+    assert.equal(response.status(), 404);
+    await page.getByRole("link", { name: "See open roles" }).waitFor();
+    assert.ok(await page.getByRole("navigation", { name: "Careers" }).isVisible());
+    assert.equal(await page.locator('a[href="/contact"], a[href="/services"]').count(), 0);
     await page.context().close();
   });
 

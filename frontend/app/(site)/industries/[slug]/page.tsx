@@ -32,14 +32,16 @@ export default async function IndustryPage({ params }: Props) {
 
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero page-hero--sky">
         <div className="container page-hero-inner">
+          <div className="page-hero-text">
           <p className="careers-back"><Link href="/industries">← {t.hero_eyebrow}</Link></p>
           <span className="icon-badge icon-badge--blue industry-hero__icon" aria-hidden="true">
             <CatalogIcon name={found.icon} size={28} />
           </span>
           <h1>{found.name}</h1>
           <p className="lead">{found.summary}</p>
+          </div>
         </div>
       </section>
 

@@ -157,6 +157,8 @@ INSTALL="$OUT_DIR/database-install-$VERSION.sql"
 step "Guide and checksums"
 sed -e "s|{{VERSION}}|$VERSION|g" -e "s|{{SITE_URL}}|$SITE_URL|g" -e "s|{{API_URL}}|$API_URL|g" \
     "$ROOT/ops/DEPLOYMENT-GUIDE.template.md" > "$OUT_DIR/DEPLOYMENT-GUIDE.md"
+# The short guide for this release (D-038). Remove it, and these lines, with the next one.
+sed "s|{{VERSION}}|$VERSION|g" "$ROOT/ops/SETUP-GUIDE-NEW-DESIGN.template.md" > "$OUT_DIR/SETUP-GUIDE-NEW-DESIGN.md"
 (cd "$OUT_DIR" && sha256sum ./*.zip ./*.sql > SHA256SUMS)
 ls -lh "$OUT_DIR"
 printf '\nPackaged %s (%s) into %s\n' "$VERSION" "$COMMIT" "$OUT_DIR"

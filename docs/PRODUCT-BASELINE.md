@@ -28,7 +28,7 @@ corporate.paxofi.com
 ├── /privacy     Privacy notice
 └── /terms       Terms of use
 Utility: /sitemap.xml, /robots.txt, /release.txt, /.well-known/security.txt, 404 page
-Staff area (Phase 2.1, D-009; not indexed): /admin/login, /admin/setup, /admin/enquiries,
+Staff area (Phase 2.1, D-009; not indexed): /admin/login, /admin/setup, /admin/overview (first page, D-038), /admin/enquiries,
   /admin/enquiries/{id}, /admin/users, /admin/audit, /admin/account
 ```
 

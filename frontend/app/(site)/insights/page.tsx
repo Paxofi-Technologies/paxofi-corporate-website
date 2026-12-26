@@ -32,7 +32,7 @@ export default async function Insights({ searchParams }: Props) {
 
   return (
     <>
-      <PageHero eyebrow="News & Insights" title="What we are building and learning." intro="Announcements, product news and practical insights from the Paxofi team." />
+      <PageHero tone="blue" art="product" eyebrow="News & Insights" title="What we are building and learning." intro="Announcements, product news and practical insights from the Paxofi team." />
       <section className="section">
         <div className="container">
           <nav className="article-filters" aria-label="Filter articles">

@@ -340,10 +340,10 @@ describe("staff area", () => {
     await page.context().close();
   });
 
-  test("/admin redirects to the inbox with a tiny, typed body", async () => {
+  test("/admin redirects to the overview with a tiny, typed body", async () => {
     const response = await fetch(`${BASE}/admin`, { redirect: "manual" });
     assert.equal(response.status, 307);
-    assert.match(response.headers.get("location"), /\/admin\/enquiries$/);
+    assert.match(response.headers.get("location"), /\/admin\/overview$/);
     assert.equal(response.headers.get("x-frame-options"), "DENY");
     // A tiny, typed body: no "Big Redirect" (ZAP 10044), no untyped content (ZAP 10019).
     assert.match(response.headers.get("content-type") ?? "", /^text\/plain/);
@@ -355,7 +355,7 @@ describe("staff area", () => {
     const api = await fakeAdminApi(page);
     await page.goto(`${BASE}/admin/audit`);
     await page.waitForURL(/\/admin\/login\?next=%2Fadmin%2Faudit/);
-    assert.equal(await page.locator("h1").textContent(), "Sign in");
+    assert.equal(await page.locator("h1").textContent(), "Welcome back");
     await assertAccessible(page, "on sign in");
 
     await page.getByLabel("Email").fill(ADMIN.email);
@@ -378,7 +378,60 @@ describe("staff area", () => {
     await page.getByLabel("Email").fill(ADMIN.email);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL(`${BASE}/admin/enquiries`);
+    await page.waitForURL(`${BASE}/admin/overview`);
+    await page.context().close();
+  });
+
+  test("the overview shows what is waiting and one failing area does not empty it", async () => {
+    const page = await newPage();
+    await fakeAdminApi(page, { signedIn: true });
+    const violations = [];
+    await page.exposeFunction("reportCsp", (v) => violations.push(v));
+    await page.addInitScript(() => document.addEventListener("securitypolicyviolation", (e) => window.reportCsp(`${e.violatedDirective} ${e.blockedURI}`)));
+    await page.goto(`${BASE}/admin/overview`);
+    await page.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Ada$/ }).waitFor();
+    await page.getByRole("link", { name: "1 new enquiry to answer" }).waitFor();
+    await page.getByRole("region", { name: "Latest enquiries" }).getByRole("link", { name: "Grace Hopper" }).waitFor();
+    await page.getByRole("img", { name: /Page views per day, 30 days/ }).waitFor();
+    // This API has no /reviews: the panel says so and the rest of the page stays.
+    await page.getByRole("region", { name: "Website content" }).getByText("Not found.").waitFor();
+    assert.equal(await page.getByRole("region", { name: "Applications by stage" }).count(), 0, "this administrator has no recruitment.read");
+    await assertAccessible(page, "on the overview");
+    assert.deepEqual(violations, [], "no Content-Security-Policy violations");
+    await page.context().close();
+  });
+
+  test("Ctrl K opens a search of the pages the role may use", async () => {
+    const page = await newPage();
+    await fakeAdminApi(page, { user: BD, signedIn: true });
+    await page.goto(`${BASE}/admin/overview`);
+    await page.getByRole("button", { name: "Go to a page or action" }).waitFor();
+    await page.keyboard.press("Control+k");
+    const search = page.getByRole("combobox", { name: "Page or action" });
+    await search.waitFor();
+    assert.equal(await page.getByRole("option", { name: "Users" }).count(), 0, "only permitted pages are offered");
+    await assertAccessible(page, "with the quick search open");
+    await search.fill("medi");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`${BASE}/admin/media`);
+    await page.context().close();
+  });
+
+  test("on a phone the menu opens over the page, and Escape closes it", async () => {
+    const page = await newPage({ viewport: { width: 360, height: 740 } });
+    await fakeAdminApi(page, { signedIn: true });
+    await page.goto(`${BASE}/admin/overview`);
+    const users = page.getByRole("link", { name: "Users" });
+    await page.getByRole("heading", { level: 1, name: /Ada/ }).waitFor();
+    assert.equal(await users.count(), 0, "closed: out of reach of the keyboard and screen readers");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await users.waitFor();
+    await page.keyboard.press("Escape");
+    await users.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await users.click();
+    await page.waitForURL(`${BASE}/admin/users`);
+    await users.waitFor({ state: "hidden" });
     await page.context().close();
   });
 
@@ -412,12 +465,15 @@ describe("staff area", () => {
     const page = await newPage();
     const api = await fakeAdminApi(page, { signedIn: true });
     await page.goto(`${BASE}/admin/enquiries/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`);
-    await page.getByLabel("Change status").selectOption("replied");
-    await page.getByRole("button", { name: "Save status" }).click();
+    await page.getByRole("group", { name: "Status", exact: true }).getByRole("button", { name: "Replied" }).click();
     await page.getByRole("status").filter({ hasText: "Status changed to “Replied”." }).waitFor();
     const patch = api.calls.find((c) => c.method === "PATCH");
     assert.deepEqual(patch.body, { status: "replied" });
     assert.equal(api.rows[0].status, "replied");
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await page.waitForURL(`${BASE}/admin/enquiries`);
+    await page.getByRole("button", { name: /^Replied/ }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "Grace Hopper" }).count(), 0, "it has left the list of new enquiries");
     await page.context().close();
   });
 
@@ -536,7 +592,7 @@ describe("staff area", () => {
     await page.getByLabel("Email").fill(ADMIN.email);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Create administrator" }).click();
-    await page.waitForURL(`${BASE}/admin/enquiries`);
+    await page.waitForURL(`${BASE}/admin/overview`);
     assert.ok(api.calls.some((c) => c.method === "POST" && c.path === "/setup"));
     await page.context().close();
   });
@@ -822,7 +878,7 @@ describe("staff area", () => {
     const api = await fakeAdminApi(page, { signedIn: true });
     await page.goto(`${BASE}/admin/content`);
     await page.getByRole("button", { name: "Page text" }).click();
-    await page.getByRole("table").getByRole("link", { name: "Home", exact: true }).click();
+    await page.getByRole("list", { name: "Pages with editable text" }).getByRole("link", { name: "Home", exact: true }).click();
     await page.getByRole("heading", { name: "Home page text" }).waitFor();
     await page.getByRole("group", { name: "Top of the page" }).waitFor();
     await assertAccessible(page, "on the page text editor");
@@ -845,7 +901,7 @@ describe("staff area", () => {
     await page.getByRole("button", { name: "Restore as draft" }).waitFor();
 
     await page.getByRole("link", { name: "← Content" }).click();
-    await page.getByRole("cell", { name: /Edited, published/ }).waitFor();
+    await page.getByRole("listitem").filter({ hasText: /Edited.*Published/s }).first().waitFor();
     await page.context().close();
   });
 
@@ -853,7 +909,7 @@ describe("staff area", () => {
     const page = await newPage();
     const api = await fakeAdminApi(page, { signedIn: true });
     await page.goto(`${BASE}/admin/content?tab=pages`);
-    await page.getByRole("table").getByRole("link", { name: "Menu and footer" }).click();
+    await page.getByRole("list", { name: "Pages with editable text" }).getByRole("link", { name: "Menu and footer" }).click();
     await page.getByRole("heading", { name: "Menu and footer page text" }).waitFor();
     await assertAccessible(page, "on the menu and footer editor");
     const menu = page.getByRole("group", { name: "Main menu" });
@@ -892,7 +948,7 @@ describe("staff area", () => {
     await page.getByText("google.com").waitFor();
     await assertAccessible(page, "on analytics");
 
-    await page.locator(".chart svg rect").nth(29).hover();
+    await page.getByRole("img", { name: /Page views per day/ }).hover();
     await page.locator(".chart-tooltip").getByText(/page views/).waitFor();
 
     await page.getByRole("button", { name: "Last 7 days" }).click();
@@ -915,7 +971,7 @@ describe("staff area", () => {
   test("on a phone the staff area fits the screen", async () => {
     const page = await newPage({ viewport: { width: 360, height: 740 } });
     await fakeAdminApi(page, { signedIn: true });
-    for (const path of ["/admin/enquiries", "/admin/enquiries/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "/admin/users", "/admin/account", "/admin/content", "/admin/content/products/7b0f3a0e-5c1d-4f6a-9b8e-1a2c3d4e5f01", "/admin/media", "/admin/analytics", "/admin/content/pages/home"]) {
+    for (const path of ["/admin/overview", "/admin/enquiries", "/admin/enquiries/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "/admin/users", "/admin/account", "/admin/content", "/admin/content/products/7b0f3a0e-5c1d-4f6a-9b8e-1a2c3d4e5f01", "/admin/media", "/admin/analytics", "/admin/content/pages/home"]) {
       await page.goto(BASE + path);
       await page.locator("h1").waitFor();
       await page.waitForLoadState("networkidle");
