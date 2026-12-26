@@ -1,9 +1,9 @@
 import Link from "next/link";
 import {
   ArrowRight, Cloud, Code2, Eye, GraduationCap, Handshake, HeartHandshake, Lightbulb, Megaphone, MonitorSmartphone,
-  PenTool, Scale, ShieldCheck, Sparkles, Target, Trophy,
+  MessagesSquare, PenTool, Scale, ShieldCheck, Smartphone, Target, Trophy,
 } from "lucide-react";
-import { CatalogIcon } from "@/components/CatalogCards";
+import { CatalogIcon, StatusPill } from "@/components/CatalogCards";
 import { CtaBand, IconCard, PageHero, SectionHead } from "@/components/Sections";
 import { resolveApiBase } from "@/lib/contact";
 import { loadCatalog } from "@/lib/catalog";
@@ -16,7 +16,7 @@ export async function generateMetadata() {
 }
 
 // Icons and colours stay fixed; every word is edited in the staff area (D-015).
-const services = [Code2, PenTool, MonitorSmartphone, Megaphone, Cloud, GraduationCap];
+const services = [Code2, PenTool, MonitorSmartphone, Megaphone, Cloud, GraduationCap, Smartphone, MessagesSquare];
 const values = [
   { icon: Scale, tone: "blue" },
   { icon: Lightbulb, tone: "sky" },
@@ -25,13 +25,13 @@ const values = [
   { icon: ShieldCheck, tone: "blue" },
   { icon: HeartHandshake, tone: "teal" },
 ] as const;
-const tones = ["blue", "sky", "teal", "purple", "blue", "teal"] as const;
+const tones = ["blue", "sky", "teal", "purple"] as const;
 
 export default async function About() {
   const [t, products] = await Promise.all([pageCopy("about"), loadCatalog("products", resolveApiBase(process.env))]);
   return (
     <>
-      <PageHero eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro}>
+      <PageHero tone="blue" art="team" eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro}>
         <div className="actions">
           <Link className="button button--primary" href="/careers">
             {t.hero_primary_button} <ArrowRight size={18} aria-hidden="true" />
@@ -69,14 +69,14 @@ export default async function About() {
             ))}
           </ol>
           <div className="grid grid-2 vm-grid">
-            <article className="feature-panel">
+            <article className="feature-panel tone-blue">
               <span className="icon-badge icon-badge--blue" aria-hidden="true">
                 <Eye size={24} strokeWidth={1.75} />
               </span>
               <h2>{t.vision_title}</h2>
               <p>{t.vision_text}</p>
             </article>
-            <article className="feature-panel">
+            <article className="feature-panel tone-navy">
               <span className="icon-badge icon-badge--teal" aria-hidden="true">
                 <Target size={24} strokeWidth={1.75} />
               </span>
@@ -90,9 +90,9 @@ export default async function About() {
       <section className="section">
         <div className="container">
           <SectionHead eyebrow={t.services_eyebrow} title={t.services_title} />
-          <div className="grid grid-3">
+          <div className="grid grid-4">
             {services.map((icon, i) => (
-              <IconCard key={i} icon={icon} title={t[`service_${i + 1}_title`]} tone={tones[i]}>
+              <IconCard key={i} icon={icon} title={t[`service_${i + 1}_title`]} tone={tones[i % tones.length]}>
                 {t[`service_${i + 1}_text`]}
               </IconCard>
             ))}
@@ -106,25 +106,25 @@ export default async function About() {
       <section className="section section--navy">
         <div className="container">
           <SectionHead eyebrow={t.products_eyebrow} title={t.products_title} intro={t.products_text} />
-          <div className="grid grid-3">
-            {products.map(({ slug, icon, label, name, summary }) => (
-              <article className="product-card" key={slug}>
-                <span className="product-icon" aria-hidden="true">
+          <ul className="product-list">
+            {products.map(({ slug, icon, status, name, summary }) => (
+              <li key={slug}>
+                <span className="icon-badge icon-badge--blue" aria-hidden="true">
                   <CatalogIcon name={icon} size={28} />
                 </span>
-                {label && <span className="product-label">{label}</span>}
                 <h3>{name}</h3>
+                <StatusPill status={status} />
                 <p>{summary}</p>
-              </article>
+              </li>
             ))}
-            <article className="product-card">
-              <span className="product-icon" aria-hidden="true">
-                <Sparkles size={28} strokeWidth={1.75} />
+            <li>
+              <span className="icon-badge icon-badge--blue" aria-hidden="true">
+                <Lightbulb size={28} strokeWidth={1.75} />
               </span>
               <h3>{t.products_more_title}</h3>
               <p>{t.products_more_text}</p>
-            </article>
-          </div>
+            </li>
+          </ul>
           <p className="page-note page-note--on-dark">
             <Link href="/products">{t.products_link} <ArrowRight size={16} aria-hidden="true" /></Link>
           </p>

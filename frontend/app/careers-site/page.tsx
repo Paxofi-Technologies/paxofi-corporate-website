@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ClipboardCheck, Mail, PenTool, Rocket, Search, Sparkles, UserCog, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, ClipboardCheck, Clock, Globe, GraduationCap, HandHeart, Mail, PenTool, Rocket, Search, Sparkles, UserCog, Users } from "lucide-react";
+import { Art } from "@/components/Art";
+import HomeHero from "@/components/HomeHero";
 import { SectionHead } from "@/components/Sections";
-import { RECRUITMENT_EMAIL, groupRoles, loadRoles, loadStatus } from "@/lib/careers";
+import { RECRUITMENT_EMAIL, groupRoles, loadRoles, loadStatus, roleLook } from "@/lib/careers";
 import { resolveApiBase } from "@/lib/contact";
 import { pageCopy } from "@/lib/page-copy-server";
 
@@ -9,26 +11,39 @@ import { pageCopy } from "@/lib/page-copy-server";
 // the rest of the wording is the Careers page text (Content → Page text → Careers).
 export const dynamic = "force-dynamic";
 
+const glanceIcons = [Globe, Clock, CalendarDays, GraduationCap, HandHeart];
 const processIcons = [Search, PenTool, ClipboardCheck, Users, CheckCircle2, UserCog, Rocket];
 
 export default async function CareersHome() {
   const apiBase = resolveApiBase(process.env);
   const [t, roles, status] = await Promise.all([pageCopy("careers"), loadRoles(apiBase), loadStatus(apiBase)]);
   const groups = roles === null ? [] : groupRoles(roles);
+  // The short opening sentences stand over the city; the longer last one explains the programme below it.
+  const sentences = t.pif_text.split(/(?<=\.)\s+/);
+  const about = sentences.length > 1 ? sentences.pop() : null;
   return (
     <>
-      <section className="page-hero careers-hero">
-        <div className="container page-hero-inner">
-          <span className="eyebrow">{t.pif_eyebrow}</span>
-          <h1>{t.pif_title}</h1>
-          <p className="lead">{t.pif_text}</p>
-          <ul className="check-list check-list--light careers-hero-points">
-            {[1, 2, 3, 4, 5].map((i) => <li key={i}>{t[`pif_point_${i}`]}</li>)}
-          </ul>
-          <div className="actions">
-            <Link className="button button--primary" href="/#roles">See open roles <ArrowRight size={18} aria-hidden="true" /></Link>
-            <Link className="button button--outline" href="/#process">How we hire</Link>
+      <HomeHero scene={<Art name="city" />}>
+        <span className="eyebrow">{t.pif_eyebrow}</span>
+        {/* One sentence a line: "Build. / Learn. / Contribute." */}
+        <h1>{t.pif_title.split(/(?<=\.)\s+/).map((line, i) => <span key={i}>{line} </span>)}</h1>
+        <p className="hero-lead">{sentences.join(" ")}</p>
+        <div className="actions">
+          <Link className="button button--light" href="/#roles">See open roles <ArrowRight size={20} aria-hidden="true" /></Link>
+          <Link className="button button--ghost" href="/#process">How we hire</Link>
+        </div>
+      </HomeHero>
+
+      <section className="fellowship">
+        <div className="container fellowship__inner">
+          <div className="fellowship__text">
+            <h2>The fellowship at a glance</h2>
+            {about && <p>{about}</p>}
+            <ul className="glance">
+              {glanceIcons.map((Icon, i) => <li key={i}><Icon aria-hidden="true" /> {t[`pif_point_${i + 1}`]}</li>)}
+            </ul>
           </div>
+          <Art name="team" />
         </div>
       </section>
 
@@ -64,19 +79,21 @@ export default async function CareersHome() {
             <ul className="role-cards">
               {groups.map((group) => (
                 <li key={group.code || group.name} className="role-card role-card--group">
-                  <span className="role-code" aria-hidden="true">{group.code}</span>
-                  <h3>{group.name}</h3>
-                  <p className="role-meta">{group.family} · Remote</p>
-                  <p>{group.summary}</p>
-                  <ul className="role-offers" aria-label={`${group.name}: ways to join`}>
-                    {group.roles.map((role) => (
-                      <li key={role.slug}>
-                        <Link href={`/roles/${role.slug}`} aria-label={`${role.title}: view role and apply`}>
-                          {role.engagement.label} <ArrowRight size={14} aria-hidden="true" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  <RolePicture slug={group.roles[0].slug} />
+                  <div className="role-card__text">
+                    <h3>{group.name}</h3>
+                    <p className="role-meta">{group.family} · Remote</p>
+                    <p>{group.summary}</p>
+                    <ul className="role-offers" aria-label={`${group.name}: ways to join`}>
+                      {group.roles.map((role) => (
+                        <li key={role.slug}>
+                          <Link href={`/roles/${role.slug}`} aria-label={`${role.title}: view role and apply`}>
+                            {role.engagement.label} <ArrowRight size={14} aria-hidden="true" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -84,7 +101,7 @@ export default async function CareersHome() {
         </div>
       </section>
 
-      <section className="section section--tint">
+      <section className="section">
         <div className="container">
           <SectionHead eyebrow={t.pif_eyebrow} title={t.journey_title} intro={t.journey_intro} />
           <ol className="journey">
@@ -99,7 +116,7 @@ export default async function CareersHome() {
         </div>
       </section>
 
-      <section className="section" id="process" tabIndex={-1}>
+      <section className="section section--tint" id="process" tabIndex={-1}>
         <div className="container">
           <SectionHead eyebrow={t.roles_eyebrow} title={t.process_title} intro={t.process_intro} />
           <ol className="process">
@@ -120,7 +137,7 @@ export default async function CareersHome() {
         </div>
       </section>
 
-      <section className="section section--tint" id="faq" tabIndex={-1}>
+      <section className="section" id="faq" tabIndex={-1}>
         <div className="container grid faq-grid">
           <div className="faq-panel">
             <h2>{t.faq_title}</h2>
@@ -159,4 +176,9 @@ export default async function CareersHome() {
       </section>
     </>
   );
+}
+
+function RolePicture({ slug }: { slug: string }) {
+  const { art, tone } = roleLook(slug);
+  return <div className={`role-card__picture tone-${tone}`}><Art name={art} /></div>;
 }

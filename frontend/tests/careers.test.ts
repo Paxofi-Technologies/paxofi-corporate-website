@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ENGAGEMENTS, applyUrl, careersSiteUrl, checkCvFile, cvUploadUrl, describeApplicationFailure, groupRoles, hoursOptions, isCareersSite, loadRole, loadRoles, loadStatus, parseRole, sectionPath } from "../lib/careers.ts";
+import { ENGAGEMENTS, applyUrl, careersSiteUrl, checkCvFile, cvUploadUrl, describeApplicationFailure, groupRoles, hoursOptions, isCareersSite, loadRole, loadRoles, loadStatus, parseRole, roleLook, sectionPath } from "../lib/careers.ts";
 
 test("the careers site is switched on by SITE_SECTION", () => {
   assert.equal(isCareersSite({ SITE_SECTION: "careers" }), true);
@@ -114,4 +114,11 @@ test("any other refusal shows the API's message instead of a generic one", () =>
   assert.match(describeApplicationFailure(409, { error: { code: "CONFLICT", message: "Something specific went wrong." } }).message, /^Something specific went wrong\. If this keeps happening, email hr@paxofi\.com\.$/);
   assert.match(describeApplicationFailure(500, { error: { message: "Internal details" } }).message, /^We could not send your application/, "server errors stay generic");
   assert.match(describeApplicationFailure(0, null).message, /^We could not send your application/);
+});
+
+test("every role gets a picture and a colour, also one staff add later", () => {
+  assert.deepEqual(roleLook("software-engineer-fellow"), { art: "software", tone: "blue" });
+  assert.deepEqual(roleLook("ux-ui-designer-intern"), { art: "product", tone: "purple" });
+  assert.deepEqual(roleLook("program-coordinator-fellow"), { art: "globe", tone: "navy" });
+  assert.deepEqual(roleLook("legal-adviser-volunteer"), { art: "team", tone: "teal" });
 });

@@ -101,7 +101,7 @@ final class AdminCatalogTest extends DatabaseTestCase
 
         $shown = self::decode($this->call('POST', "/api/v1/admin/catalog/services/{$item['id']}/visibility", ['visible' => true], cookie: $admin))['data']['item'];
         self::assertTrue($shown['visible']);
-        self::assertSame('data-ai-engineering', $this->publicSlugs('services')[6], 'shown, in display order');
+        self::assertSame('data-ai-engineering', $this->publicSlugs('services')[8], 'shown, in display order');
 
         $this->call('POST', "/api/v1/admin/catalog/services/{$item['id']}/visibility", ['visible' => false], cookie: $admin);
         self::assertNotContains('data-ai-engineering', $this->publicSlugs('services'));

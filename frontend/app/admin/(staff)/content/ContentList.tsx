@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import { can, useAdmin } from "@/components/admin/AdminContext";
 import { FormStatus } from "@/components/admin/AdminForm";
 import { NoAccess } from "@/components/admin/StaffShell";
+import Tabs from "@/components/admin/Tabs";
 import ArticleList from "./ArticleList";
+import ContentTile from "./ContentTile";
 import PageTextList from "./PageTextList";
 import RedirectList from "./RedirectList";
 import ReviewList from "./ReviewList";
@@ -16,6 +18,14 @@ import { PRODUCT_STATUSES, isProductStatus } from "@/lib/catalog";
 type Tab = CatalogKind | "pages" | "articles" | "reviews" | "redirects";
 const OTHER_TABS = ["pages", "articles", "reviews", "redirects"] as const;
 const isOther = (tab: Tab): tab is (typeof OTHER_TABS)[number] => (OTHER_TABS as readonly string[]).includes(tab);
+
+const TABS: { value: Tab; label: string }[] = [
+  ...CATALOG_KINDS,
+  { value: "articles", label: "Articles" },
+  { value: "pages", label: "Page text" },
+  { value: "reviews", label: "Reviews" },
+  { value: "redirects", label: "Redirects" },
+];
 
 /** Products and services on the website (D-011) and the wording of each page (D-015). */
 export default function ContentList() {
@@ -54,28 +64,15 @@ export default function ContentList() {
         site only when an administrator publishes them. <strong>Reviews</strong> shows when each item is next due a check; <strong>Redirects</strong> keeps old addresses working.
       </p>
       <div className="admin-toolbar">
-        <div className="admin-tabs" role="group" aria-label="Collection">
-          {[
-            ...CATALOG_KINDS,
-            { value: "articles" as const, label: "Articles" },
-            { value: "pages" as const, label: "Page text" },
-            { value: "reviews" as const, label: "Reviews" },
-            { value: "redirects" as const, label: "Redirects" },
-          ].map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className="admin-tab"
-              aria-pressed={tab === option.value}
-              onClick={() => {
-                setRows(null);
-                setTab(option.value);
-              }}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          label="Collection"
+          value={tab}
+          options={TABS}
+          onChange={(value) => {
+            setRows(null);
+            setTab(value);
+          }}
+        />
         {tab === "articles" ? (
           <Link className="button button--primary" href="/admin/content/articles/new">Write an article</Link>
         ) : !isOther(tab) && (
@@ -98,35 +95,19 @@ export default function ContentList() {
       ) : rows.length === 0 ? (
         <p className="admin-empty">No {current.label.toLowerCase()} yet.</p>
       ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <caption className="visually-hidden">{current.label} in display order</caption>
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">On the website</th>
-                {kind === "products" && <th scope="col">Status</th>}
-                <th scope="col">Draft</th>
-                <th scope="col">Order</th>
-                <th scope="col">Last changed</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    <Link href={`/admin/content/${kind}/${row.id}`} className="admin-strong-link">{row.name}</Link>
-                  </td>
-                  <td><span className="status-pill" data-status={row.visible ? "active" : "disabled"}>{row.visible ? "Shown" : "Hidden"}</span></td>
-                  {kind === "products" && <td>{isProductStatus(row.status) ? PRODUCT_STATUSES[row.status] : "—"}</td>}
-                  <td>{row.has_draft ? <span className="status-pill" data-status="in_progress">Unpublished changes</span> : "—"}</td>
-                  <td>{row.sort_order}</td>
-                  <td>{formatDateTime(row.updated_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="staff-tiles" aria-label={`${current.label} in display order`} key={kind}>
+          {rows.map((row) => (
+            <ContentTile
+              key={row.id}
+              href={`/admin/content/${kind}/${row.id}`}
+              title={row.name}
+              live={row.visible}
+              state={row.visible ? "Shown" : "Hidden"}
+              draft={row.has_draft}
+              about={[kind === "products" && isProductStatus(row.status) ? PRODUCT_STATUSES[row.status] : "", `Position ${row.sort_order}`, row.updated_at ? `Changed ${formatDateTime(row.updated_at)}` : ""]}
+            />
+          ))}
+        </ul>
       )}
     </>
   );

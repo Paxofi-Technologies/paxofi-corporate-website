@@ -80,6 +80,11 @@ jobs:
           mkdir -p zap && cp .zap/rules.tsv zap/ && chmod -R 777 zap
           docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py -t http://127.0.0.1:3000 -c rules.tsv -r zap-report.html -J zap-report.json
+      - name: Show what ZAP objected to
+        if: failure()
+        working-directory: .
+        run: |
+          jq -r '.site[].alerts[] | select(.riskcode != "0") | "\(.pluginid) \(.name)", (.instances[] | "  \(.uri) | \(.param) | \(.evidence) | \(.otherinfo)")' zap/zap-report.json || true
       - name: Keep the ZAP report
         if: always()
         uses: actions/upload-artifact@v7
@@ -173,6 +178,9 @@ jobs:
           test -f database/020_content_freshness.sql
           test -f database/021_pif_engagement_types.sql
           test -f database/022_careers_settings.sql
+          test -f database/023_reviewers_talent_pool_certificates.sql
+          test -f database/024_mail_settings.sql
+          test -f database/025_mobile_and_it_consultation_services.sql
           test -f backend/composer.lock
           if grep -RInE '(^|/)(\.env|.*\.pem|.*\.key)$' . --exclude-dir=.git --exclude='*.md' --exclude='.gitignore'; then
             echo 'Potential secret-bearing file detected.'

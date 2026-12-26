@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/AdminContext";
 import { FormStatus } from "@/components/admin/AdminForm";
+import ContentTile from "./ContentTile";
 import { AdminApiError, PageTextSummary, formatDateTime } from "@/lib/admin-api";
 
 /** The website's pages whose wording can be edited (D-015). */
@@ -26,30 +26,18 @@ export default function PageTextList() {
   if (rows === null) return <p role="status">Loading…</p>;
 
   return (
-    <div className="admin-table-wrap">
-      <table className="admin-table">
-        <caption className="visually-hidden">Pages with editable text</caption>
-        <thead>
-          <tr>
-            <th scope="col">Page</th>
-            <th scope="col">Address</th>
-            <th scope="col">Text on the website</th>
-            <th scope="col">Draft</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.page}>
-              <td>
-                <Link href={`/admin/content/pages/${row.page}`} className="admin-strong-link">{row.label}</Link>
-              </td>
-              <td>{row.path}</td>
-              <td>{row.published_at ? `Edited, published ${formatDateTime(row.published_at)}` : "Original wording"}</td>
-              <td>{row.has_draft ? <span className="status-pill" data-status="in_progress">Unpublished changes</span> : "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ul className="staff-tiles" aria-label="Pages with editable text">
+      {rows.map((row) => (
+        <ContentTile
+          key={row.page}
+          href={`/admin/content/pages/${row.page}`}
+          title={row.label}
+          live
+          state={row.published_at ? "Edited" : "Original wording"}
+          draft={row.has_draft}
+          about={[row.path, row.published_at ? `Published ${formatDateTime(row.published_at)}` : ""]}
+        />
+      ))}
+    </ul>
   );
 }

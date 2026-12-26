@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { can, useAdmin } from "@/components/admin/AdminContext";
 import { FormStatus } from "@/components/admin/AdminForm";
+import Tabs from "@/components/admin/Tabs";
 import { NoAccess } from "@/components/admin/StaffShell";
 import { RankTable } from "../../analytics/AnalyticsReportView";
 import { AdminApiError, type RecruitmentReportData } from "@/lib/admin-api";
@@ -54,13 +55,7 @@ export default function RecruitmentReport() {
         <code> careers.paxofi.com/?utm_source=linkedin&amp;utm_campaign=pif-2026</code>.
       </p>
       <div className="admin-toolbar">
-        <div className="admin-tabs" role="group" aria-label="Period">
-          {PERIODS.map((period) => (
-            <button key={period.value} type="button" className="admin-tab" aria-pressed={days === period.value} onClick={() => setDays(period.value)}>
-              {period.label}
-            </button>
-          ))}
-        </div>
+        <Tabs label="Period" value={days} options={PERIODS} onChange={setDays} />
       </div>
       <FormStatus state="error" message={error} />
       {!report && !error && <p role="status">Loading…</p>}

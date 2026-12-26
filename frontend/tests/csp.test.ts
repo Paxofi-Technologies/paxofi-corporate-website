@@ -26,7 +26,7 @@ test("apiOrigin strips path, query and credentials", () => {
 
 test("framing, plugins and base-uri stay locked down", () => {
   const policy = contentSecurityPolicy("abc", "https://api.paxofi.com/api/v1");
-  for (const directive of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "default-src 'self'", "form-action 'self'"]) {
+  for (const directive of ["frame-ancestors 'none'", "object-src 'none'", "worker-src 'none'", "base-uri 'self'", "default-src 'self'", "form-action 'self'"]) {
     assert.ok(policy.includes(directive), directive);
   }
 });

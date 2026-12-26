@@ -17,7 +17,7 @@ export default async function Industries() {
 
   return (
     <>
-      <PageHero eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro} />
+      <PageHero tone="sky" art="growth" eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro} />
 
       <section className="section">
         <div className="container grid grid-3 industry-grid">

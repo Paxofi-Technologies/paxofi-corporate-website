@@ -38,10 +38,10 @@ test("network failures become a friendly error", async () => {
 
 test("only admin paths are accepted as the next page after sign-in", () => {
   assert.equal(safeNextPath("/admin/users"), "/admin/users");
-  assert.equal(safeNextPath("https://evil.example"), "/admin/enquiries");
-  assert.equal(safeNextPath("//evil.example/admin"), "/admin/enquiries");
-  assert.equal(safeNextPath("/admin/../x"), "/admin/enquiries");
-  assert.equal(safeNextPath(null), "/admin/enquiries");
+  assert.equal(safeNextPath("https://evil.example"), "/admin/overview");
+  assert.equal(safeNextPath("//evil.example/admin"), "/admin/overview");
+  assert.equal(safeNextPath("/admin/../x"), "/admin/overview");
+  assert.equal(safeNextPath(null), "/admin/overview");
 });
 
 test("labels enquiry statuses", () => {

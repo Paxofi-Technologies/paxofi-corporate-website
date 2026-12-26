@@ -75,6 +75,24 @@ export type CareerRole = {
   interview: string;
 };
 
+/** The picture and brand colour a role gets on the careers site (D-037), chosen from its address; staff can add any role. */
+const ROLE_LOOKS = [
+  [/software|backend/, "software", "blue"],
+  [/frontend|mobile/, "mobile", "navy"],
+  [/ux|ui-|graphic|design/, "product", "purple"],
+  [/marketing|growth/, "growth", "teal"],
+  [/content|communication/, "idea", "sky"],
+  [/hr-|people/, "people", "blue"],
+  [/project|product/, "consult", "purple"],
+  [/program/, "globe", "navy"],
+] as const;
+export type RoleLook = { art: (typeof ROLE_LOOKS)[number][1] | "team"; tone: (typeof ROLE_LOOKS)[number][2] };
+
+export function roleLook(slug: string): RoleLook {
+  const found = ROLE_LOOKS.find(([words]) => words.test(slug));
+  return found ? { art: found[1], tone: found[2] } : { art: "team", tone: "teal" };
+}
+
 export function isCareersSite(env: Record<string, string | undefined> = process.env): boolean {
   return env.SITE_SECTION?.trim().toLowerCase() === "careers";
 }

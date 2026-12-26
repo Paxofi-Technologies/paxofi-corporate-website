@@ -151,6 +151,15 @@ const FALLBACK_PRODUCTS_AND_SERVICES: Record<"products" | "services", CatalogIte
       points: [],
     },
     {
+      slug: "mobile-app-development",
+      name: "Mobile App Development",
+      label: null,
+      icon: "smartphone",
+      summary:
+        "Android and iOS apps designed, built, tested and released to the app stores, then supported as your users grow.",
+      points: [],
+    },
+    {
       slug: "api-platform-development",
       name: "API & Platform Development",
       label: null,
@@ -166,6 +175,15 @@ const FALLBACK_PRODUCTS_AND_SERVICES: Record<"products" | "services", CatalogIte
       icon: "rocket",
       summary:
         "Clarify the problem, shape the product and validate it with working prototypes.",
+      points: [],
+    },
+    {
+      slug: "it-consultation",
+      name: "IT Consultation",
+      label: null,
+      icon: "briefcase",
+      summary:
+        "Practical advice on systems, software, security and budgets, so you choose the right technology before you commit to it.",
       points: [],
     },
     {

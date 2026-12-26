@@ -23,7 +23,7 @@ export default async function Careers() {
   const t = await pageCopy("careers");
   return (
     <>
-      <PageHero eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro}>
+      <PageHero tone="teal" art="team" eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro}>
         <div className="actions">
           <a className="button button--primary" href={SITE.careersUrl} rel="noopener">
             {t.hero_primary_button} <ArrowUpRight size={18} aria-hidden="true" />
