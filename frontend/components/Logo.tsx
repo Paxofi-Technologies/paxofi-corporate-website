@@ -42,7 +42,7 @@ export default function Logo({ tone = "light", descriptor = false, className }: 
     <span className={`logo logo--${tone}${className ? ` ${className}` : ""}`}>
       <LogoMark className="logo-mark" />
       <span className="logo-text">
-        <span className="logo-word">Paxofi</span>
+        <span className="logo-word">Paxofi</span>{" "}
         <span className="logo-sub">Technologies LTD</span>
         {descriptor && <span className="logo-descriptor">People | Products | Possibilities</span>}
       </span>

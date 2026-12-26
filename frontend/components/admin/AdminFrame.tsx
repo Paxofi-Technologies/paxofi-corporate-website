@@ -4,12 +4,13 @@ import Link from "next/link";
 import { LogoMark } from "@/components/Logo";
 import { useAdmin } from "./AdminContext";
 
-/** The Paxofi mark and "Staff area" (D-038). */
-export function StaffBrand({ href, label }: { href: string; label: string }) {
+/** The Paxofi mark and "Staff area" (D-038). The spoken name is the visible text, then where the link goes. */
+export function StaffBrand({ href, to }: { href: string; to: string }) {
   return (
-    <Link href={href} className="staff-brand" aria-label={label}>
+    <Link href={href} className="staff-brand">
       <LogoMark size={42} />
-      <span><b>Paxofi</b><small>Staff area</small></span>
+      <span><b>Paxofi</b> <small>Staff area</small></span>
+      <span className="visually-hidden">: {to}</span>
     </Link>
   );
 }
@@ -24,7 +25,7 @@ export function AdminFrame({ title, intro, children }: { title: string; intro?: 
         <p><span>People.</span> <span>Products.</span> <span>Possibilities.</span></p>
       </div>
       <main id="main" tabIndex={-1} className="signin__door">
-        <StaffBrand href="/" label="Paxofi Technologies home" />
+        <StaffBrand href="/" to="go to the website" />
         <h1 className="admin-title">{title}</h1>
         {intro && <p className="admin-intro">{intro}</p>}
         {children}
