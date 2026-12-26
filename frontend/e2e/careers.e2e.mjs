@@ -250,6 +250,29 @@ describe("careers site", () => {
     await page.context().close();
   });
 
+  test("the menu opens on a phone and closes after a choice (D-037)", async () => {
+    const page = await newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(BASE + "/");
+    const menu = page.getByRole("navigation", { name: "Careers" });
+    assert.equal(await menu.isVisible(), false);
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await assertAccessible(page, "careers menu on a phone");
+    await menu.getByRole("link", { name: "How we hire" }).click();
+    await page.waitForURL("**/#process");
+    assert.equal(await menu.isVisible(), false);
+    await page.context().close();
+  });
+
+  test("an unknown address keeps the careers menu, with no links to pages of the corporate site", async () => {
+    const page = await newPage();
+    const response = await page.goto(BASE + "/no-such-page");
+    assert.equal(response.status(), 404);
+    await page.getByRole("link", { name: "See open roles" }).waitFor();
+    assert.ok(await page.getByRole("navigation", { name: "Careers" }).isVisible());
+    assert.equal(await page.locator('a[href="/contact"], a[href="/services"]').count(), 0);
+    await page.context().close();
+  });
+
   test("fits a phone screen without sideways scrolling", async () => {
     const page = await newPage({ viewport: { width: 360, height: 740 } });
     for (const path of ["/", `/roles/${ROLE.slug}`, "/privacy"]) {

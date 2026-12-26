@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CalendarDays, Clock, Globe, HandHeart, Sparkles } from "lucide-react";
+import { Art } from "@/components/Art";
+import { PageHero } from "@/components/Sections";
 import ApplicationForm from "./ApplicationForm";
-import { RECRUITMENT_EMAIL, loadRole, loadStatus } from "@/lib/careers";
+import { RECRUITMENT_EMAIL, loadRole, loadStatus, roleLook } from "@/lib/careers";
 import { resolveApiBase } from "@/lib/contact";
 
 export const dynamic = "force-dynamic";
@@ -27,16 +29,14 @@ export default async function RolePage({ params, searchParams }: Props) {
   if (role === "missing") notFound();
   if (role === null) {
     return (
-      <section className="section">
-        <div className="container prose">
-          <h1>Role details unavailable</h1>
-          <p role="alert">We could not load this role just now. Please refresh in a minute, or email <a href={`mailto:${RECRUITMENT_EMAIL}`}>{RECRUITMENT_EMAIL}</a>.</p>
-          <p><Link href="/#roles">See all open roles</Link></p>
-        </div>
-      </section>
+      <PageHero eyebrow="Open roles" title="Role details unavailable">
+        <p className="lead" role="alert">We could not load this role just now. Please refresh in a minute, or email <a href={`mailto:${RECRUITMENT_EMAIL}`}>{RECRUITMENT_EMAIL}</a>.</p>
+        <p><Link href="/#roles">See all open roles</Link></p>
+      </PageHero>
     );
   }
 
+  const look = roleLook(role.slug);
   const lists = [
     { title: "What you will do", items: role.responsibilities },
     { title: "What you will produce", items: role.deliverables },
@@ -46,20 +46,28 @@ export default async function RolePage({ params, searchParams }: Props) {
 
   return (
     <>
-      <section className="page-hero">
+      <section className={`page-hero page-hero--${look.tone}`}>
         <div className="container page-hero-inner">
-          <p className="careers-back"><Link href="/#roles"><ArrowLeft size={16} aria-hidden="true" /> All open roles</Link></p>
-          <span className="eyebrow">{role.family} · PIF {role.engagement.label}</span>
-          <h1>{role.title}</h1>
-          <p className="lead">{role.purpose}</p>
+          <div className="page-hero-text">
+            <p className="careers-back"><Link href="/#roles"><ArrowLeft size={16} aria-hidden="true" /> All open roles</Link></p>
+            <span className="eyebrow">{role.family} · PIF {role.engagement.label}</span>
+            <h1>{role.title}</h1>
+            <p className="lead">{role.purpose}</p>
+            <a className="button button--primary" href="#apply">{canApply ? "Apply for this role" : "When applications open"}</a>
+          </div>
+          <Art name={look.art} className="page-hero-art" />
+        </div>
+      </section>
+
+      <section className="role-glance">
+        <div className="container">
           <ul className="role-facts" aria-label="At a glance">
-            <li><strong>Where</strong> Remote</li>
-            <li><strong>Time</strong> At least {role.engagement.hoursMin} hours a week ({role.engagement.hoursTarget} recommended)</li>
-            <li><strong>Term</strong> {role.engagement.term}</li>
-            <li><strong>Pay</strong> Unpaid: a learning and development programme, not employment</li>
-            <li><strong>Who it is for</strong> {role.engagement.forWhom}</li>
+            <li><Globe size={26} aria-hidden="true" /><strong>Where</strong> Remote</li>
+            <li><Clock size={26} aria-hidden="true" /><strong>Time</strong> At least {role.engagement.hoursMin} hours a week ({role.engagement.hoursTarget} recommended)</li>
+            <li><CalendarDays size={26} aria-hidden="true" /><strong>Term</strong> {role.engagement.term}</li>
+            <li><HandHeart size={26} aria-hidden="true" /><strong>Pay</strong> Unpaid: a learning and development programme, not employment</li>
+            <li><Sparkles size={26} aria-hidden="true" /><strong>Who it is for</strong> {role.engagement.forWhom}</li>
           </ul>
-          <a className="button button--primary" href="#apply">{canApply ? "Apply for this role" : "When applications open"}</a>
         </div>
       </section>
 

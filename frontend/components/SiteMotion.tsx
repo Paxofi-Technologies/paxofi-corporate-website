@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-const ENTER = [".section-head", ".value-panel", ".phase", ".sector", ".icon-card", ".timeline > li", ".journey > li", ".steps--4 > li", ".process > li", ".fact", ".feature-panel", ".fellowship__text", ".article-card", ".resource-item"].join(",");
+const ENTER = [".section-head", ".value-panel", ".phase", ".sector", ".icon-card", ".timeline > li", ".journey > li", ".steps--4 > li", ".process > li", ".fact", ".feature-panel", ".fellowship__text", ".article-card", ".resource-item", ".role-card", ".role-facts > li"].join(",");
 
 /**
  * Entrances and resting illustrations for the public site (D-036). Content is

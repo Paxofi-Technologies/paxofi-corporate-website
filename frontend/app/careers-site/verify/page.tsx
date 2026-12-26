@@ -22,30 +22,33 @@ export default async function VerifyCertificate({ searchParams }: { searchParams
   const result = code === "" ? null : await checkCertificate(resolveApiBase(process.env), code);
   return (
     <>
-      <section className="page-hero">
-        <div className="container page-hero-inner">
-          <span className="eyebrow">Certificates</span>
-          <h1>Check a certificate.</h1>
-          <p className="lead">
-            Enter the code printed on a Paxofi Innovation Fellowship participation certificate to confirm that it is genuine.
-          </p>
+      <section className="contact-hero">
+        <div className="container grid contact-layout">
+          <div>
+            <span className="eyebrow">Certificates</span>
+            <h1>Check a certificate.</h1>
+            <p className="lead">
+              Enter the code printed on a Paxofi Innovation Fellowship participation certificate to confirm that it is genuine.
+            </p>
+          </div>
+          <div className="form-card">
+            <form method="get" action="/verify" className="contact-form" role="search" aria-label="Check a certificate">
+              <label>
+                Certificate code
+                <input name="code" type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={60} placeholder="PIF-XXXX-XXXX-XXXX" defaultValue={code} required aria-describedby="code-hint" />
+              </label>
+              <p id="code-hint" className="form-note">The code starts with PIF and has twelve letters and numbers. Spaces and dashes do not matter.</p>
+              <button className="button button--primary" type="submit">Check certificate</button>
+            </form>
+          </div>
         </div>
       </section>
       <section className="section">
-        <div className="container prose">
-          <form method="get" action="/verify" className="contact-form" role="search" aria-label="Check a certificate">
-            <label>
-              Certificate code
-              <input name="code" type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={60} placeholder="PIF-XXXX-XXXX-XXXX" defaultValue={code} required aria-describedby="code-hint" />
-            </label>
-            <p id="code-hint" className="form-note">The code starts with PIF and has twelve letters and numbers. Spaces and dashes do not matter.</p>
-            <button className="button button--primary" type="submit">Check certificate</button>
-          </form>
-
+        <div className="container prose certificate">
           <div aria-live="polite">
             {result?.kind === "valid" && (
-              <div className="notice" role="status">
-                <h2><BadgeCheck size={22} aria-hidden="true" /> This certificate is genuine.</h2>
+              <div className="notice" role="status" data-valid="true">
+                <h2><BadgeCheck size={34} aria-hidden="true" /> This certificate is genuine.</h2>
                 <dl className="admin-dl">
                   <dt>Awarded to</dt><dd>{result.certificate.holderName}</dd>
                   <dt>Position</dt><dd>{result.certificate.roleTitle} (PIF {result.certificate.engagementLabel})</dd>
@@ -60,7 +63,7 @@ export default async function VerifyCertificate({ searchParams }: { searchParams
             )}
             {result?.kind === "revoked" && (
               <div className="notice" role="status">
-                <h2><ShieldAlert size={22} aria-hidden="true" /> This certificate is no longer valid.</h2>
+                <h2><ShieldAlert size={34} aria-hidden="true" /> This certificate is no longer valid.</h2>
                 <p>{result.message || "It was withdrawn by Paxofi Technologies."} Questions? Email <a href={`mailto:${RECRUITMENT_EMAIL}`}>{RECRUITMENT_EMAIL}</a>.</p>
               </div>
             )}

@@ -1,6 +1,6 @@
 /* Public website look (D-036): the illustrated design.
-   Everything is inside .site, so the staff area and the careers site, which
-   share globals.css, are not affected. Brand Guidelines v1.0 colours and Inter.
+   Used by paxofi.com and careers.paxofi.com (D-037). Everything is inside
+   .site, so the staff area, which shares globals.css, is not affected. Brand Guidelines v1.0 colours and Inter.
    The Content-Security-Policy blocks style attributes: movement is classes and
    custom properties set by script (SiteMotion, HomeHero). */
 
@@ -369,7 +369,13 @@
   .experience-panel { border-radius: 36px; padding: clamp(28px, 4vw, 48px); }
   .faq-panel { border-radius: 36px; padding: clamp(24px, 4vw, 48px); }
   .faq-panel h2 { font-size: 34px; }
-  .faq-list summary { font-size: 18px; padding: 6px 0; }
+  .faq-list summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; list-style: none; font-size: 18px; padding: 6px 0; }
+  .faq-list summary::-webkit-details-marker { display: none; }
+  .faq-list summary::after { content: ""; flex: none; width: 11px; height: 11px; margin-right: 4px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform 0.35s var(--ease); }
+  .faq-list details[open] summary::after { transform: translateY(5px) rotate(225deg); }
+  .faq-list details[open] p { animation: px-open 0.45s var(--ease); }
+  .faq-grid .feature-panel, .experience-panel { background: var(--light-gray); }
+  .section--tint :is(.faq-grid .feature-panel, .experience-panel) { background: #fff; }
   .spotlight { border-radius: 40px; padding: clamp(28px, 5vw, 64px); background: var(--paxofi-blue); color: #fff; }
   .spotlight h2 { font-size: clamp(30px, 3.6vw, 46px); }
 
@@ -410,6 +416,65 @@
   :is(.page-hero--sky, .page-hero--teal, .fellowship, .pif-panel) a:focus-visible, .product-card:nth-child(3n + 2) a:focus-visible { outline-color: var(--navy); }
   .sector:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
 
+  /* careers.paxofi.com (D-037) */
+  .careers-badge { margin-left: 12px; padding: 5px 12px; border-radius: 99px; background: var(--teal); color: var(--navy); font-size: 14px; font-weight: 600; }
+  .nav .brand { display: inline-flex; align-items: center; }
+  .glance { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; font-size: 19px; font-weight: 600; }
+  .glance li { display: flex; gap: 14px; align-items: flex-start; line-height: 1.4; }
+  .glance svg { flex: none; padding: 5px; width: 30px; height: 30px; border-radius: 10px; background: #fff; }
+  .role-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 24px; }
+  .role-card { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; border: 0; border-radius: 32px; background: var(--light-gray); box-shadow: none; transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+  .role-card:is(:hover, :focus-within) { transform: translateY(-8px); box-shadow: 0 26px 50px rgb(10 31 68 / 0.16); }
+  .role-card__picture { display: grid; place-items: end center; height: 220px; overflow: hidden; }
+  .role-card__picture .art { height: 100%; transition: transform 0.7s var(--ease); }
+  .role-card:hover .role-card__picture .art { transform: scale(1.06); }
+  .role-card__text { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 26px; }
+  .role-card h3 { margin: 0; font-size: 26px; letter-spacing: -0.03em; }
+  .role-offers { margin-top: auto; padding-top: 14px; }
+  .role-offers a { border: 0; border-radius: 13px; background: #fff; box-shadow: inset 0 0 0 2px #cdd8e8; transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; }
+  .role-offers a:is(:hover, :focus-visible) { background: var(--paxofi-blue); color: #fff; box-shadow: none; }
+  .role-offers svg { transition: transform 0.35s var(--ease); }
+  .role-offers a:hover svg { transform: translateX(4px); }
+  .tone-lilac { background: var(--lilac); }
+  .notice { padding: 20px 24px; border: 0; border-radius: 20px; background: #dfeaff; }
+  .page-hero--blue .careers-back a, .page-hero--purple .careers-back a, .page-hero--navy .careers-back a { color: #fff; }
+  .page-hero--purple .button--primary, .page-hero--navy .button--primary { background: #fff; color: var(--blue-strong); }
+  .page-hero--sky .button--primary { background: var(--navy); }
+  .page-hero-text > .button { margin-top: 28px; }
+  .role-glance { padding: 36px 0 0; }
+  .role-facts { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0; }
+  .role-facts li { padding: 22px; border: 0; border-radius: 24px; background: var(--light-gray); color: var(--navy); font-weight: 500; }
+  .role-facts svg { display: block; margin-bottom: 14px; color: var(--blue-strong); }
+  .role-facts strong { margin-bottom: 4px; font-size: 18px; letter-spacing: -0.02em; text-transform: none; }
+  .role-detail { gap: clamp(32px, 6vw, 88px); }
+  .role-lists { gap: 48px; }
+  .role-lists h2 { margin-bottom: 18px; font-size: clamp(26px, 2.6vw, 34px); }
+  .role-lists li { font-size: 18px; }
+  .role-assessment { position: sticky; top: 110px; background: var(--navy); color: #dbe6fb; }
+  .role-assessment :is(h2, dt) { color: #fff; }
+  .role-assessment h2 { font-size: 28px; }
+  .role-assessment .form-note { color: #dbe6fb; }
+  .application-card { max-width: 900px; box-shadow: 0 24px 60px rgb(10 31 68 / 0.1); }
+  .application-card h2 { margin-bottom: 10px; font-size: clamp(28px, 3.4vw, 42px); }
+  .application-form { gap: 0; }
+  .application-form fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; align-items: start; padding: 34px 0; box-shadow: inset 0 -2px #e3eaf4; }
+  .application-form fieldset > :is(.form-note, .check-field, .field-error, label:has(textarea, [type="file"])) { grid-column: 1 / -1; }
+  .application-form legend { float: left; grid-column: 1 / -1; width: 100%; margin: 0; padding: 0; font-size: 24px; letter-spacing: -0.025em; }
+  .application-form > .button { justify-self: start; margin-top: 30px; }
+  .contact-form select { width: 100%; min-height: 50px; border: 2px solid #8a9bb8; border-radius: 14px; }
+  .contact-form [aria-invalid="true"] { border-color: var(--error); }
+  .contact-form :is(input, select, textarea) { transition: border-color 0.2s, box-shadow 0.2s; }
+  .contact-form :is(input, select, textarea):focus { border-color: var(--paxofi-blue); box-shadow: 0 0 0 4px rgb(0 102 255 / 0.16); }
+  .contact-form input[type="file"] { border-style: dashed; padding: 14px; background: #f3f6fa; }
+  .contact-form input[type="file"]::file-selector-button { margin-right: 14px; padding: 9px 16px; border: 0; border-radius: 10px; background: var(--paxofi-blue); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .contact-form .check-field input { width: 22px; height: 22px; min-height: 0; }
+  .application-done h3 { font-size: 36px; }
+  .certificate { max-width: 820px; }
+  .certificate .notice { padding: clamp(24px, 4vw, 44px); border-radius: 32px; animation: px-enter 0.8s var(--ease) both; }
+  .certificate .notice[data-valid="true"] { background: #d2f5e7; }
+  .certificate h2 { display: flex; gap: 12px; align-items: center; margin-top: 0; font-size: clamp(26px, 3vw, 36px); }
+  .certificate h2 svg { flex: none; }
+
   /* Entrances slide into place; nothing is ever hidden */
   .is-entering { animation: px-enter 0.9s var(--ease) both; animation-delay: calc(var(--k, 0) * 70ms); }
   .is-resting *:not(.is-entering) { animation-play-state: paused !important; }
@@ -422,6 +487,7 @@
 @keyframes px-dawn { from { --i: 0; } to { --i: 1; } }
 @keyframes px-rise { from { transform: translateY(50px); } }
 @keyframes px-enter { from { transform: translateY(44px); } }
+@keyframes px-open { from { transform: translateY(-10px); } }
 @keyframes px-drift { from { transform: translateX(-50px); } to { transform: translateX(70px); } }
 @keyframes px-twinkle { 50% { opacity: 0.15; } }
 @keyframes px-ripple { 50% { transform: scaleX(0.62); } }
@@ -471,6 +537,7 @@
     .product-list li { grid-template-columns: 72px minmax(0, 1fr) auto; }
     .product-list p { grid-column: 2 / -1; }
     .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .role-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .service-switch { align-items: start; }
   }
 }
@@ -502,6 +569,9 @@
     .service-rows .icon-card { grid-template-columns: 64px minmax(0, 1fr); }
     .service-rows .icon-card :is(p, .card-download) { grid-column: 2; }
     .contact-hero { padding-top: 120px; }
+    .role-assessment { position: static; }
+    .role-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .role-facts li:last-child { grid-column: 1 / -1; }
     .cta-band-inner { flex-direction: column; align-items: flex-start; }
   }
 }
@@ -515,6 +585,8 @@
     .sectors { grid-template-columns: 1fr 1fr; }
     .sector { min-height: 150px; padding: 18px; font-size: 17px; }
     .hero .button { flex: 1 1 100%; }
+    .application-form fieldset { grid-template-columns: minmax(0, 1fr); }
+    .careers-badge { margin-left: 8px; padding: 4px 10px; }
     .product-list li { grid-template-columns: 60px minmax(0, 1fr); }
     .product-list :is(.product-status, p) { grid-column: 2; justify-self: start; }
     .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px 24px; }

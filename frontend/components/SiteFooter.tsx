@@ -51,14 +51,23 @@ export default function SiteFooter({ copy = defaultCopy("site") }: { copy?: Page
           </ul>
         </div>
       </div>
-      <p className="footer-signoff">{copy.footer_signoff}</p>
+      <FooterCity signoff={copy.footer_signoff} />
+    </footer>
+  );
+}
+
+/** The sign-off, the city at night and the copyright line; both public sites end with it. */
+export function FooterCity({ signoff }: { signoff: string }) {
+  return (
+    <>
+      <p className="footer-signoff">{signoff}</p>
       {/* Drawn by scripts/city-night.mjs. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="footer-city" src="/art/city-night.svg" alt="" width={1600} height={600} loading="lazy" decoding="async" />
       <div className="footer-bottom">
         <div className="container">© {new Date().getFullYear()} {SITE.legalName}. All rights reserved.</div>
       </div>
-    </footer>
+    </>
   );
 }
 

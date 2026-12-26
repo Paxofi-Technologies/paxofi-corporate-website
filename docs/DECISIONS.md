@@ -642,7 +642,7 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 
 ## D-036 — Illustrated website design; Mobile App Development and IT Consultation added (26 Dec 2026)
 
-**Decision (owner, 26 Dec 2026):** the first redesign preview is approved to be built into the real website. The owner also asked for a second design (an isometric campus) to compare, and the same day **chose this one, the waterfront city**. It replaces the V1 look (D-002, D-003) on paxofi.com only. careers.paxofi.com and the staff area keep their current look.
+**Decision (owner, 26 Dec 2026):** the first redesign preview is approved to be built into the real website. The owner also asked for a second design (an isometric campus) to compare, and the same day **chose this one, the waterfront city**. It replaces the V1 look (D-002, D-003) on paxofi.com; careers.paxofi.com followed the same day (D-037). The staff area keeps its current look until its own redesign is approved.
 
 - **Two services added:** *Mobile App Development* and *IT Consultation*. Migration 025 publishes them (`INSERT IGNORE`: staff edits are never overwritten), the built-in catalogue has the same wording, and Home (cards 5 and 6) and About (cards 7 and 8) have new page-text fields. Run the migration when releasing, otherwise /services keeps showing six.
 - **Look:** brand colours as full surfaces, a city that turns from night to morning on the home page, an illustration for every value, service and product, and the city at night in the footer. Everything is drawn in `frontend/lib/art.ts` as SVG; no stock pictures, no third-party files, no new dependency.
@@ -650,3 +650,13 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 - **Editing:** all wording still comes from Content → Page text and the catalogue. The two "Card beside the headline" fields on Home are removed because the card is gone; both lines (D-034) still appear, as the "How we work" title and the footer sign-off. Home now also shows the Industries and Fellowship sections, which reuse the wording of the Industries and Careers pages. A new product without its own illustration shows its picture, or its icon.
 - **Motion:** content is never hidden waiting for a script; pictures off screen pause; the services list stops moving once used (WCAG 2.2.2); `prefers-reduced-motion` turns all movement off.
 - **Next.js 16.3.8 → 16.5.3** (owner's request, same day), with compatible patches to its dependencies. It clears the runtime advisories on versions up to 16.4.4, including the critical GHSA-673q-mjm6-r5xr (`use cache`, which this site does not use). The expired `braces` audit exception is removed; no exceptions remain.
+
+
+## D-037 — careers.paxofi.com in the same design (26 Dec 2026)
+
+**Decision (owner, 26 Dec 2026):** careers.paxofi.com is redesigned the same way as paxofi.com (D-036).
+
+- **What changed:** the waterfront city opens the home page; every role card and role page has an illustration and a brand colour; the application form, certificate check, privacy notice and "page not found" take the new look. The menu, footer end and motion are the same components as on paxofi.com (`HeaderBar`, `FooterCity`, `HomeHero`, `SiteMotion`); `components/CareersChrome.tsx` holds the careers links.
+- **What did not:** addresses, wording from Content → Page text → Careers, the roles from the staff area, the application questions and checks, opening and closing dates, staff test applications, campaign tags and certificates.
+- **Pictures for roles:** `roleLook()` in `lib/careers.ts` chooses one from words in the role's address. A role it does not know gets the team picture, so staff can add roles without a release.
+- **Fixed:** an unknown address on careers.paxofi.com showed the corporate menu, whose links do not exist there. It now shows the careers menu.

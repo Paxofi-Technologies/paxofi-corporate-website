@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHero } from "@/components/Sections";
 import { RECRUITMENT_EMAIL } from "@/lib/careers";
 import { siteUrl } from "@/lib/site";
 
@@ -13,16 +14,11 @@ export const metadata: Metadata = {
 export default function ApplicantPrivacy() {
   return (
     <>
-      <section className="page-hero">
-        <div className="container page-hero-inner">
-          <span className="eyebrow">Applicant privacy notice</span>
-          <h1>How we handle your application.</h1>
-          <p className="lead">
-            We ask only for what we need to assess you fairly, we let only the people running recruitment see it, a
-            person makes every decision, and we delete unsuccessful applications after 12 months.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Applicant privacy notice"
+        title="How we handle your application."
+        intro="We ask only for what we need to assess you fairly, we let only the people running recruitment see it, a person makes every decision, and we delete unsuccessful applications after 12 months."
+      />
       <section className="section">
         <div className="container prose">
           <p>
