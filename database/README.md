@@ -42,6 +42,7 @@ The production database `paxoalhu_corporate` was built by hand with 001–003 be
 ## Rules for new migrations
 
 - Never edit a migration that has been applied anywhere; add a new numbered file (the runner warns when an applied file changes).
+- The database may be MariaDB or MySQL (D-039). `ADD COLUMN|INDEX … IF NOT EXISTS`, `FOREIGN KEY IF NOT EXISTS` and `DROP FOREIGN KEY IF EXISTS` are MariaDB-only; `PortableSql` rewrites them for both. Any other `IF EXISTS` clause fails the tests: extend `PortableSql` first.
 - Every `CREATE TABLE` must declare `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`. The cPanel host defaults to MyISAM + latin1.
 - Statements are split on `;` outside quotes and comments; do not use stored procedures or `DELIMITER`.
 - MariaDB commits DDL immediately, so a migration that fails part-way is not rolled back: take the backup (the deploy script does) and fix forward.

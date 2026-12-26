@@ -86,7 +86,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
   return (
     <div className="staff" data-menu={menuOpen}>
       <aside className="staff-side" id="staff-menu">
-        <StaffBrand href={enrolling ? TWO_FACTOR_PATH : STAFF_HOME} label="Staff area home" />
+        <StaffBrand href={enrolling ? TWO_FACTOR_PATH : STAFF_HOME} to="home" />
         {user && <StaffMenu user={user} pathname={pathname} onChoose={() => setMenuOn(null)} />}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="staff-side__city" src="/art/city-night.svg" alt="" width={1600} height={600} decoding="async" />

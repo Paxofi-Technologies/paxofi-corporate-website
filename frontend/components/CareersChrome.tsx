@@ -16,7 +16,6 @@ export default async function CareersChrome({ children }: { children: React.Reac
       <a className="skip-link" href="#main">Skip to content</a>
       <ArtDefs />
       <HeaderBar
-        brandLabel="Paxofi Careers — home"
         badge="Careers"
         navLabel="Careers"
         menu={[

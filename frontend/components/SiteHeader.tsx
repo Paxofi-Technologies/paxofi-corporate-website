@@ -23,11 +23,11 @@ function MenuLink({ href, current, className, onClick, children }: { href: strin
 
 /** The main menu; its links and button come from the staff area (Content → Page text → Menu and footer, D-015). */
 export default function SiteHeader({ copy = defaultCopy("site") }: { copy?: PageCopy }) {
-  return <HeaderBar {...siteLinks(copy)} brandLabel="Paxofi Technologies — home" />;
+  return <HeaderBar {...siteLinks(copy)} />;
 }
 
 /** The floating bar both public sites use; careers.paxofi.com adds its badge and its own links (D-037). */
-export function HeaderBar({ menu, button, brandLabel, badge, navLabel = "Main" }: { menu: SiteLink[]; button: SiteLink; brandLabel: string; badge?: string; navLabel?: string }) {
+export function HeaderBar({ menu, button, badge, navLabel = "Main" }: { menu: SiteLink[]; button: SiteLink; badge?: string; navLabel?: string }) {
   const pathname = usePathname() ?? "/";
   // The menu remembers the page it was opened on, so it is closed on any other
   // page: navigating (by link or browser back/forward) closes it without an effect.
@@ -57,9 +57,10 @@ export function HeaderBar({ menu, button, brandLabel, badge, navLabel = "Main" }
   return (
     <header className="site-header" data-solid={scrolled || open}>
       <div className="container nav">
-        <Link href="/" className="brand" aria-label={brandLabel}>
+        <Link href="/" className="brand">
           <Logo />
           {badge && <span className="careers-badge">{badge}</span>}
+          <span className="visually-hidden">: home</span>
         </Link>
         <button
           type="button"
