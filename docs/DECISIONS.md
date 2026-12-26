@@ -671,7 +671,7 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 - **Enquiries:** an enquiry opens in a panel over the inbox at the same address as before, so links in alert emails still work. Choosing a status saves it at once; there is no separate "Save status" button. Opening an enquiry is still recorded in the audit log.
 - **Recruitment:** opens as a board of the open stages; **List** shows the former table, with every stage including closed ones. Clicking a card shows the main facts and, with `recruitment.manage`, moves the stage at once. Scores, emails, notes, the CV and closing stay on the full application page.
 - **Content and Analytics:** products, services, industries, articles and pages are cards; page views per day are a line. "Show as a table" still lists every value.
-- **Unchanged:** roles and permissions, two-factor sign-in, sessions, the audit log and the Content-Security-Policy.
+- **Unchanged:** roles and permissions, two-factor sign-in, sessions and the audit log. The Content-Security-Policy gains only `worker-src 'none'`, which the current ZAP scan asks for.
 - **Where it lives:** `frontend/app/admin/admin.css`, scoped to `.admin` and loaded only there; `components/admin/StaffShell.tsx` and `staff-nav.ts` hold the frame and menu. `prefers-reduced-motion` turns all movement off.
 - **Checks:** `assertAccessible` now waits for scrolling and transitions to finish, because it sometimes measured colours halfway through a change.
 - **Release:** `ops/SETUP-GUIDE-NEW-DESIGN.template.md` is the short installation guide for the release that ships D-036 to D-038; `package-release.sh` adds it to the release folder. No new settings; migration 025 is the only database change since D-035.
