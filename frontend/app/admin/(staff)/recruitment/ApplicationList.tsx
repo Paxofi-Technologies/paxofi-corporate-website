@@ -2,16 +2,22 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import { CalendarDays, ChartColumn, PenLine, Star } from "lucide-react";
 import { can, useAdmin } from "@/components/admin/AdminContext";
 import { FormStatus } from "@/components/admin/AdminForm";
 import { NoAccess } from "@/components/admin/StaffShell";
+import Tabs from "@/components/admin/Tabs";
+import ApplicationBoard from "./ApplicationBoard";
 import { AdminApiError, type ApplicationRow, type StageOption, formatDateTime } from "@/lib/admin-api";
 
 type Meta = { page?: number; total_pages?: number; counts?: Record<string, number>; stages?: StageOption[]; roles?: { id: string; title: string }[] };
 
+const VIEWS: { value: "board" | "list"; label: string }[] = [{ value: "board", label: "Board" }, { value: "list", label: "List" }];
+
 /** Applications from careers.paxofi.com by stage, role or search (D-019). */
 export default function ApplicationList() {
-  const { user, request } = useAdmin();
+  const { user, request, version } = useAdmin();
+  const [view, setView] = useState<"board" | "list">("board");
   const [stage, setStage] = useState("");
   const [role, setRole] = useState("");
   const [query, setQuery] = useState("");
@@ -24,7 +30,7 @@ export default function ApplicationList() {
     if (!can(user, "recruitment.read")) return;
     let cancelled = false;
     const params = new URLSearchParams({ page: String(page) });
-    if (stage) params.set("stage", stage);
+    if (view === "list" && stage) params.set("stage", stage);
     if (role) params.set("role", role);
     if (query) params.set("q", query);
     request<ApplicationRow[]>(`/applications?${params}`)
@@ -38,7 +44,7 @@ export default function ApplicationList() {
     return () => {
       cancelled = true;
     };
-  }, [user, request, stage, role, query, page]);
+  }, [user, request, stage, role, query, page, version, view]);
 
   if (!can(user, "recruitment.read")) return <NoAccess title="Recruitment" />;
 
@@ -58,22 +64,24 @@ export default function ApplicationList() {
       <h1 className="admin-title">Recruitment</h1>
       <p className="admin-intro">
         Applications from careers.paxofi.com. Acknowledge within 2 working days and finish screening within 2 weeks. Applications and CVs are deleted automatically 12 months after they close.
-        {" "}<Link href="/admin/recruitment/report">See the recruitment report</Link>. <Link href="/admin/recruitment/talent-pool">Talent pool</Link>.
-        {can(user, "careers.edit") && <> <Link href="/admin/recruitment/roles">Edit the roles on careers.paxofi.com</Link>.</>}
-        {can(user, "content.publish") && <> <Link href="/admin/recruitment/settings">Set when applications open</Link>.</>}
       </p>
+      <ul className="staff-links">
+        <li><Link href="/admin/recruitment/report"><ChartColumn size={18} aria-hidden="true" /> See the recruitment report</Link></li>
+        <li><Link href="/admin/recruitment/talent-pool"><Star size={18} aria-hidden="true" /> Talent pool</Link></li>
+        {can(user, "careers.edit") && <li><Link href="/admin/recruitment/roles"><PenLine size={18} aria-hidden="true" /> Edit the roles on careers.paxofi.com</Link></li>}
+        {can(user, "content.publish") && <li><Link href="/admin/recruitment/settings"><CalendarDays size={18} aria-hidden="true" /> Set when applications open</Link></li>}
+      </ul>
 
       <div className="admin-toolbar">
-        <div className="admin-tabs" role="group" aria-label="Filter by stage">
-          <button type="button" className="admin-tab" aria-pressed={stage === ""} onClick={() => { setStage(""); setPage(1); }}>
-            All<span className="admin-count">{all}</span>
-          </button>
-          {stages.filter((s) => (counts[s.value] ?? 0) > 0 || s.value === "applied").map((s) => (
-            <button key={s.value} type="button" className="admin-tab" aria-pressed={stage === s.value} onClick={() => { setStage(s.value); setPage(1); }}>
-              {s.label}<span className="admin-count">{counts[s.value] ?? 0}</span>
-            </button>
-          ))}
-        </div>
+        <Tabs label="View" value={view} options={VIEWS} onChange={setView} />
+        {view === "list" && (
+          <Tabs
+            label="Filter by stage"
+            value={stage}
+            options={[{ value: "", label: "All", count: all }, ...stages.filter((s) => (counts[s.value] ?? 0) > 0 || s.value === "applied").map((s) => ({ value: s.value, label: s.label, count: counts[s.value] ?? 0 }))]}
+            onChange={(value) => { setStage(value); setPage(1); }}
+          />
+        )}
         <div className="admin-search">
           <label>
             <span className="visually-hidden">Role</span>
@@ -94,7 +102,9 @@ export default function ApplicationList() {
 
       <FormStatus state="error" message={error} />
 
-      {rows === null ? (
+      {view === "board" && rows !== null ? (
+        <ApplicationBoard stages={stages} counts={counts} role={role} query={query} onSeeAll={(value) => { setView("list"); setStage(value); setPage(1); }} />
+      ) : rows === null ? (
         <p role="status">Loading applications…</p>
       ) : rows.length === 0 ? (
         <p className="admin-empty">No applications{query ? ` matching “${query}”` : ""} here yet.</p>
@@ -136,7 +146,7 @@ export default function ApplicationList() {
         </div>
       )}
 
-      {totalPages > 1 && (
+      {view === "list" && totalPages > 1 && (
         <nav className="admin-pager" aria-label="Pages">
           <button type="button" className="button button--outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
           <span>Page {page} of {totalPages}</span>

@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "@/components/Logo";
-import { type PageCopy, defaultCopy, siteLinks } from "@/lib/page-copy";
+import { type PageCopy, type SiteLink, defaultCopy, siteLinks } from "@/lib/page-copy";
 
 function isCurrent(pathname: string, href: string): boolean {
-  if (!href.startsWith("/")) return false;
+  // A link to a section of a page (/#roles) is never "the current page".
+  if (!href.startsWith("/") || href.includes("#")) return false;
   const path = href.split(/[?#]/)[0];
   return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
 }
@@ -22,13 +23,26 @@ function MenuLink({ href, current, className, onClick, children }: { href: strin
 
 /** The main menu; its links and button come from the staff area (Content → Page text → Menu and footer, D-015). */
 export default function SiteHeader({ copy = defaultCopy("site") }: { copy?: PageCopy }) {
+  return <HeaderBar {...siteLinks(copy)} />;
+}
+
+/** The floating bar both public sites use; careers.paxofi.com adds its badge and its own links (D-037). */
+export function HeaderBar({ menu, button, badge, navLabel = "Main" }: { menu: SiteLink[]; button: SiteLink; badge?: string; navLabel?: string }) {
   const pathname = usePathname() ?? "/";
-  const { menu, button } = siteLinks(copy);
   // The menu remembers the page it was opened on, so it is closed on any other
   // page: navigating (by link or browser back/forward) closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const close = () => setOpenOn(null);
+
+  // Over a coloured hero the bar is see-through; once the page scrolls it becomes solid.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Escape closes the menu.
   useEffect(() => {
@@ -41,10 +55,12 @@ export default function SiteHeader({ copy = defaultCopy("site") }: { copy?: Page
   }, [open]);
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-solid={scrolled || open}>
       <div className="container nav">
-        <Link href="/" className="brand" aria-label="Paxofi Technologies — home">
+        <Link href="/" className="brand">
           <Logo />
+          {badge && <span className="careers-badge">{badge}</span>}
+          <span className="visually-hidden">: home</span>
         </Link>
         <button
           type="button"
@@ -56,7 +72,7 @@ export default function SiteHeader({ copy = defaultCopy("site") }: { copy?: Page
           <span className="menu-icon" aria-hidden="true" />
           <span className="visually-hidden">{open ? "Close menu" : "Open menu"}</span>
         </button>
-        <nav id="primary-nav" aria-label="Main" data-open={open}>
+        <nav id="primary-nav" aria-label={navLabel} data-open={open}>
           {menu.map(({ href, label }) => (
             <MenuLink key={`${href}|${label}`} href={href} current={isCurrent(pathname, href)} onClick={close}>
               {label}

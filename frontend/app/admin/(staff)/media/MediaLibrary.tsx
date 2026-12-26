@@ -4,6 +4,7 @@ import { FileText } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { can, useAdmin } from "@/components/admin/AdminContext";
 import { FieldShell, FormStatus } from "@/components/admin/AdminForm";
+import Tabs from "@/components/admin/Tabs";
 import { NoAccess } from "@/components/admin/StaffShell";
 import { RESOURCE_CATEGORIES } from "@/lib/resources";
 import {
@@ -93,13 +94,7 @@ export default function MediaLibrary() {
       )}
 
       <div className="admin-toolbar">
-        <div className="admin-tabs" role="group" aria-label="Show">
-          {FILTERS.map((option) => (
-            <button key={option.value} type="button" className="admin-tab" aria-pressed={filter === option.value} onClick={() => setFilter(option.value)}>
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <Tabs label="Show" value={filter} options={FILTERS} onChange={setFilter} />
       </div>
 
       {items === null && !error && <p role="status">Loading…</p>}

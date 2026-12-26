@@ -4,18 +4,20 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { can, useAdmin } from "@/components/admin/AdminContext";
 import { FormStatus } from "@/components/admin/AdminForm";
+import { Face } from "@/components/admin/Drawer";
 import { NoAccess } from "@/components/admin/StaffShell";
+import Tabs from "@/components/admin/Tabs";
 import { AdminApiError, ENQUIRY_STATUSES, formatDateTime, statusLabel } from "@/lib/admin-api";
 
-type Row = { id: string; name: string; email: string; company: string | null; excerpt: string; status: string; created_at: string };
+export type EnquirySummary = { id: string; name: string; email: string; company: string | null; excerpt: string; status: string; created_at: string };
 type Meta = { page?: number; total?: number; total_pages?: number; counts?: Record<string, number> };
 
 export default function EnquiryInbox() {
-  const { user, request } = useAdmin();
+  const { user, request, version } = useAdmin();
   const [status, setStatus] = useState("new");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const [rows, setRows] = useState<EnquirySummary[] | null>(null);
   const [meta, setMeta] = useState<Meta>({});
   const [error, setError] = useState("");
 
@@ -25,7 +27,7 @@ export default function EnquiryInbox() {
     const params = new URLSearchParams({ page: String(page), per_page: "25" });
     if (status) params.set("status", status);
     if (query) params.set("q", query);
-    request<Row[]>(`/enquiries?${params}`)
+    request<EnquirySummary[]>(`/enquiries?${params}`)
       .then((result) => {
         if (cancelled) return;
         setRows(result.data);
@@ -36,7 +38,7 @@ export default function EnquiryInbox() {
     return () => {
       cancelled = true;
     };
-  }, [user, request, status, query, page]);
+  }, [user, request, status, query, page, version]);
 
   if (!can(user, "enquiries.read")) return <NoAccess title="Enquiries" />;
 
@@ -52,26 +54,18 @@ export default function EnquiryInbox() {
   return (
     <>
       <h1 className="admin-title">Enquiries</h1>
-      <p className="admin-intro">Messages sent through the contact form. Reply within 2 business days (D-007).</p>
+      <p className="admin-intro">Messages sent through the contact form. Reply within 2 business days.</p>
 
       <div className="admin-toolbar">
-        <div className="admin-tabs" role="group" aria-label="Filter by status">
-          {[{ value: "", label: "All" }, ...ENQUIRY_STATUSES].map((option) => (
-            <button
-              key={option.value || "all"}
-              type="button"
-              className="admin-tab"
-              aria-pressed={status === option.value}
-              onClick={() => {
-                setStatus(option.value);
-                setPage(1);
-              }}
-            >
-              {option.label}
-              {option.value && <span className="admin-count">{counts[option.value] ?? 0}</span>}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          label="Filter by status"
+          value={status}
+          options={[{ value: "", label: "All" }, ...ENQUIRY_STATUSES.map((s) => ({ ...s, count: counts[s.value] ?? 0 }))]}
+          onChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+        />
         <form role="search" className="admin-search" onSubmit={search}>
           <label>
             <span className="visually-hidden">Search name, email or company</span>
@@ -88,32 +82,9 @@ export default function EnquiryInbox() {
       ) : rows.length === 0 ? (
         <p className="admin-empty">No enquiries{status ? ` marked “${statusLabel(status)}”` : ""}{query ? ` matching “${query}”` : ""}.</p>
       ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <caption className="visually-hidden">Enquiries, newest first</caption>
-            <thead>
-              <tr>
-                <th scope="col">From</th>
-                <th scope="col">Message</th>
-                <th scope="col">Status</th>
-                <th scope="col">Received</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    <Link href={`/admin/enquiries/${row.id}`} className="admin-strong-link">{row.name}</Link>
-                    <span className="admin-sub">{row.email}{row.company ? ` · ${row.company}` : ""}</span>
-                  </td>
-                  <td className="admin-excerpt">{row.excerpt}</td>
-                  <td><span className="status-pill" data-status={row.status}>{statusLabel(row.status)}</span></td>
-                  <td>{formatDateTime(row.created_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="staff-rows staff-panel" aria-label="Enquiries, newest first" key={`${status}|${query}|${page}`}>
+          {rows.map((row) => <EnquiryRow key={row.id} row={row} />)}
+        </ul>
       )}
 
       {totalPages > 1 && (
@@ -124,5 +95,20 @@ export default function EnquiryInbox() {
         </nav>
       )}
     </>
+  );
+}
+
+export function EnquiryRow({ row }: { row: EnquirySummary }) {
+  return (
+    <li>
+      <Face name={row.name} />
+      <div className="staff-rows__text">
+        <Link href={`/admin/enquiries/${row.id}`} scroll={false} className="admin-strong-link">{row.name}</Link>
+        <span className="staff-rows__who">{row.company || row.email}</span>
+        <p>{row.excerpt}</p>
+      </div>
+      <span className="status-pill" data-status={row.status}>{statusLabel(row.status)}</span>
+      <time>{formatDateTime(row.created_at)}</time>
+    </li>
   );
 }

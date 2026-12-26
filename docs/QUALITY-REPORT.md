@@ -6,7 +6,7 @@ Latest run: 2 Oct 2026 (security section updated with the ZAP baseline and nonce
 
 | Check | Result | How it is enforced |
 |---|---|---|
-| npm dependencies (`npm audit`) | **0 vulnerabilities** (after Next.js 15.5 → 16.3.8, which removed the PostCSS advisories) | CI step *Dependency audit* fails on any moderate or higher advisory |
+| npm dependencies (`npm audit`) | **0 vulnerabilities** (Next.js 16.5.3 since 26 Dec 2026, D-036) | CI step *Dependency audit* fails on any moderate or higher advisory |
 | Composer dependencies (`composer audit`) | **No advisories** | CI step *Dependency audit* in Backend validation |
 | Dependency updates | Weekly npm/Composer and monthly GitHub Actions PRs to `develop` | `.github/dependabot.yml` |
 | HTTP security headers (website) | Per-request nonce CSP (`script-src 'self' 'nonce-…' 'strict-dynamic'`, `style-src 'self'`, no `unsafe-inline`; `connect-src` only this site and the API origin; `frame-ancestors 'none'`, `object-src 'none'`), HSTS, nosniff, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy, COOP/CORP/COEP, no `X-Powered-By` | E2E: *security headers are sent*; *no page triggers a CSP violation and every page hydrates* (3 browsers) |

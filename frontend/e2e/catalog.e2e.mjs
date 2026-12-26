@@ -117,7 +117,7 @@ describe("catalogue pages", () => {
     await page.goto(`${BASE}/industries/education`);
     assert.equal(await page.locator("h1").textContent(), "Education", "industries also have built-in copy");
     await page.goto(`${BASE}/services`);
-    assert.equal(await page.locator(".icon-card h3").count(), 6);
+    assert.equal(await page.locator(".icon-card h3").count(), 8);
     await page.context().close();
     mode.value = "ok";
   });

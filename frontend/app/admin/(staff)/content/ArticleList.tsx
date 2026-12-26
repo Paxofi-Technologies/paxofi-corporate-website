@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/AdminContext";
 import { FormStatus } from "@/components/admin/AdminForm";
+import ContentTile from "./ContentTile";
 import { AdminApiError, type ArticleAdminSummary, formatDateTime } from "@/lib/admin-api";
 
 const STATE_LABELS = { draft: "Not published", published: "On the website", hidden: "Hidden" } as const;
@@ -28,33 +28,18 @@ export default function ArticleList() {
   if (rows === null) return <p role="status">Loading…</p>;
   if (rows.length === 0) return <p className="admin-empty">No articles yet. Use <strong>Write an article</strong> to start one.</p>;
   return (
-    <div className="admin-table-wrap">
-      <table className="admin-table">
-        <caption className="visually-hidden">Articles, most recently changed first</caption>
-        <thead>
-          <tr>
-            <th scope="col">Title</th>
-            <th scope="col">Status</th>
-            <th scope="col">Draft</th>
-            <th scope="col">Published</th>
-            <th scope="col">Last changed</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <td>
-                <Link href={`/admin/content/articles/${row.id}`} className="admin-strong-link">{row.title}</Link>
-                <span className="admin-sub">{row.path}</span>
-              </td>
-              <td><span className="status-pill" data-status={row.state === "published" ? "active" : "disabled"}>{STATE_LABELS[row.state]}</span></td>
-              <td>{row.has_draft ? <span className="status-pill" data-status="in_progress">Unpublished changes</span> : "—"}</td>
-              <td>{formatDateTime(row.published_at)}</td>
-              <td>{formatDateTime(row.updated_at)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ul className="staff-tiles" aria-label="Articles, most recently changed first">
+      {rows.map((row) => (
+        <ContentTile
+          key={row.id}
+          href={`/admin/content/articles/${row.id}`}
+          title={row.title}
+          live={row.state === "published"}
+          state={STATE_LABELS[row.state]}
+          draft={row.has_draft}
+          about={[row.path, row.published_at ? `Published ${formatDateTime(row.published_at)}` : "", `Changed ${formatDateTime(row.updated_at)}`]}
+        />
+      ))}
+    </ul>
   );
 }

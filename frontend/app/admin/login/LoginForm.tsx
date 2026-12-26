@@ -107,7 +107,7 @@ export default function LoginForm({ notice, next, codeStep = false }: { notice: 
   }
 
   return (
-    <AdminFrame title="Sign in" intro="For Paxofi staff. Visitors can reach us through the contact page.">
+    <AdminFrame title="Welcome back" intro="Sign in with your Paxofi staff account.">
       <FormStatus state="info" message={info} />
       <form className="contact-form" method="post" onSubmit={submitPassword}>
         <noscript>

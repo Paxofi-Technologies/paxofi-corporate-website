@@ -60,8 +60,8 @@ final class PublicApiTest extends DatabaseTestCase
     public function testServicesPaginationAndSlugFilter(): void
     {
         $page2 = self::decode($this->app()->handle(self::request('GET', '/api/v1/services?page=2&per_page=4')));
-        self::assertCount(2, $page2['data']);
-        self::assertSame(['page' => 2, 'per_page' => 4, 'total' => 6, 'total_pages' => 2], array_diff_key($page2['meta'], ['published' => 1]));
+        self::assertCount(4, $page2['data']);
+        self::assertSame(['page' => 2, 'per_page' => 4, 'total' => 8, 'total_pages' => 2], array_diff_key($page2['meta'], ['published' => 1]));
 
         $one = self::decode($this->app()->handle(self::request('GET', '/api/v1/services?slug=digital-marketing-growth')));
         self::assertSame(['digital-marketing-growth'], array_column($one['data'], 'slug'));

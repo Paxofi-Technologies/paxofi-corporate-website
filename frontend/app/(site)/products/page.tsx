@@ -16,10 +16,10 @@ export default async function Products() {
 
   return (
     <>
-      <PageHero eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro} />
+      <PageHero tone="navy" art="infra" eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro} />
 
       <section className="section">
-        <div className="container grid grid-2">
+        <div className="container product-stack">
           {products.map((item) => (
             <ProductCard key={item.slug} item={item} />
           ))}

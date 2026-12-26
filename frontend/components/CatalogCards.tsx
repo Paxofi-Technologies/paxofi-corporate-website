@@ -30,6 +30,8 @@ import {
   Truck,
   Workflow,
 } from "lucide-react";
+import { Art } from "@/components/Art";
+import type { ArtName } from "@/lib/art";
 import { PRODUCT_STATUSES, describeDownload, type CatalogItem, type ProductStatus } from "@/lib/catalog";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -111,42 +113,58 @@ function CardDownload({ item }: { item: CatalogItem }) {
   );
 }
 
-/** Product card as on /products (also used for the staff-area preview). */
+/** Products with their own illustration; any other shows its picture or its icon. */
+const PRODUCT_ART: Record<string, ArtName> = { "paxofi-pay": "pay", paxoficloud: "cloud", "paxofi-core-framework": "core" };
+
+function ProductPicture({ item }: { item: CatalogItem }) {
+  if (item.image) return <CardImage item={item} />;
+  const art = PRODUCT_ART[item.slug];
+  if (art) return <Art name={art} />;
+  return (
+    <span className="product-picture-icon" aria-hidden="true">
+      <CatalogIcon name={item.icon} size={140} />
+    </span>
+  );
+}
+
+/** Product card as on the home page and /products (also used for the staff-area preview). */
 export function ProductCard({
   item,
-  large = true,
+  anchor = true,
   headingLevel = 2,
+  children,
 }: {
   item: CatalogItem;
-  large?: boolean;
+  /** Gives the card its #slug address; once per page. */
+  anchor?: boolean;
   headingLevel?: 2 | 3;
+  children?: React.ReactNode;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <article
-      id={large ? item.slug : undefined}
-      className={large ? "product-card product-card--large" : "product-card"}
-    >
-      <CardImage item={item} />
-      <span className="product-icon" aria-hidden="true">
-        <CatalogIcon name={item.icon} size={28} />
-      </span>
-      {(item.label || item.status) && (
-        <span className="product-meta">
-          {item.label && <span className="product-label">{item.label}</span>}
-          <StatusPill status={item.status} />
-        </span>
-      )}
-      <Heading>{item.name}</Heading>
-      <p>{item.summary}</p>
-      {large && item.points.length > 0 && (
-        <ul className="check-list">
-          {item.points.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      )}
-      {large && <CardDownload item={item} />}
+    <article id={anchor ? item.slug : undefined} className="product-card">
+      <div className="product-text">
+        {(item.label || item.status) && (
+          <span className="product-meta">
+            {item.label && <span className="product-label">{item.label}</span>}
+            <StatusPill status={item.status} />
+          </span>
+        )}
+        <Heading>{item.name}</Heading>
+        <p>{item.summary}</p>
+        {item.points.length > 0 && (
+          <ul className="check-list">
+            {item.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        )}
+        <CardDownload item={item} />
+        {children}
+      </div>
+      <div className="product-picture">
+        <ProductPicture item={item} />
+      </div>
     </article>
   );
 }

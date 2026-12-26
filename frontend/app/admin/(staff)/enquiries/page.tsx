@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import EnquiryInbox from "./EnquiryInbox";
 
 export const metadata: Metadata = { title: "Enquiries" };
 
+/** The inbox itself is in the layout, which it shares with the open enquiry. */
 export default function EnquiriesPage() {
-  return <EnquiryInbox />;
+  return null;
 }

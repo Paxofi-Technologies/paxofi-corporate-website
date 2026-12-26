@@ -5,6 +5,8 @@
  * - connect-src names only the API origin, taken from the runtime
  *   API_BASE_URL setting (contact form, staff area, media uploads);
  * - img-src adds the same origin for pictures from the media library (D-012).
+ * - worker-src is stated because without it browsers fall back to script-src
+ *   (ZAP 10055); the site uses no workers.
  */
 export function contentSecurityPolicy(nonce: string, apiBase?: string): string {
   const connect = ["'self'", apiOrigin(apiBase)].filter(Boolean).join(" ");
@@ -20,6 +22,7 @@ export function contentSecurityPolicy(nonce: string, apiBase?: string): string {
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "object-src 'none'",
+    "worker-src 'none'",
   ].join("; ");
 }
 

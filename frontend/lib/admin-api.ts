@@ -489,7 +489,7 @@ export function toError(status: number, payload: unknown): AdminApiError {
 
 /** Only same-site admin paths may be used as a post-sign-in destination. */
 export function safeNextPath(next: string | null | undefined): string {
-  return next && /^\/admin(\/[A-Za-z0-9/_-]*)?$/.test(next) && !next.startsWith("//") ? next : "/admin/enquiries";
+  return next && /^\/admin(\/[A-Za-z0-9/_-]*)?$/.test(next) && !next.startsWith("//") ? next : "/admin/overview";
 }
 
 export function formatDateTime(value: string | null | undefined): string {

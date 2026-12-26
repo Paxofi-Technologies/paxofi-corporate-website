@@ -56,7 +56,7 @@ export default async function ArticlePage({ params }: Props) {
 
   return (
     <article>
-      <header className="page-hero">
+      <header className="page-hero page-hero--plain">
         <div className="container page-hero-inner article-header">
           <p className="careers-back"><Link href="/insights">← News &amp; Insights</Link></p>
           <span className="eyebrow">{found.categoryLabel}</span>

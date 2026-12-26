@@ -124,15 +124,38 @@ async function fakeApi(page) {
 }
 
 describe("recruitment", () => {
-  test("HR staff land on Recruitment and see only their sections", async () => {
+  test("HR staff land on the overview and see only their sections", async () => {
     const page = await newPage();
     await fakeApi(page);
     await page.goto(`${BASE}/admin/enquiries`);
-    await page.waitForURL(/\/admin\/recruitment$/);
-    await page.getByRole("link", { name: "Ada Lovelace" }).waitFor();
+    await page.waitForURL(/\/admin\/overview$/);
+    await page.getByRole("link", { name: "1 application to acknowledge" }).waitFor();
+    assert.equal(await page.getByRole("region", { name: "Latest enquiries" }).count(), 0, "HR does not see sales enquiries");
+    await assertAccessible(page, "HR overview");
     const nav = await page.getByRole("navigation", { name: "Staff area" }).getByRole("link").allTextContents();
-    assert.deepEqual(nav, ["Recruitment", "My account"]);
+    assert.deepEqual(nav, ["Overview", "Recruitment1 to acknowledge", "My account"]);
+
+    await page.goto(`${BASE}/admin/recruitment`);
+    await page.getByRole("button", { name: "Ada Lovelace" }).waitFor();
+    await assertAccessible(page, "applications board");
+    await page.getByRole("button", { name: "List" }).click();
+    await page.getByRole("link", { name: "Ada Lovelace" }).waitFor();
     await assertAccessible(page, "applications list");
+    await page.context().close();
+  });
+
+  test("an application is moved to the next stage from the board", async () => {
+    const page = await newPage();
+    const state = await fakeApi(page);
+    await page.goto(`${BASE}/admin/recruitment`);
+    await page.getByRole("region", { name: /^Applied/ }).getByRole("button", { name: "Ada Lovelace" }).click();
+    const panel = page.getByRole("dialog", { name: "Ada Lovelace" });
+    await assertAccessible(page, "an application over the board");
+    await panel.getByRole("button", { name: "Screening" }).click();
+    await panel.getByText("Moved to “Screening”.").waitFor();
+    assert.deepEqual(state.calls.filter((c) => c.method === "PATCH").map((c) => c.body), [{ stage: "screening" }]);
+    await page.keyboard.press("Escape");
+    await page.getByRole("region", { name: /^Screening/ }).getByRole("button", { name: "Ada Lovelace" }).waitFor();
     await page.context().close();
   });
 

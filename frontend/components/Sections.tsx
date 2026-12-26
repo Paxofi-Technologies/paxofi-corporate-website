@@ -1,21 +1,31 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight } from "lucide-react";
+import { Art } from "@/components/Art";
+import type { ArtName } from "@/lib/art";
 
-/** Inner-page hero on Light Gray with the brand dot pattern. */
-export function PageHero({ eyebrow, title, intro, children }: {
+/** Hero colours (D-036). "plain" is Light Gray, for reading pages. */
+export type HeroTone = "plain" | "blue" | "purple" | "navy" | "sky" | "teal";
+
+/** Inner-page hero: a brand colour, with an optional illustration beside the words. */
+export function PageHero({ eyebrow, title, intro, children, tone = "plain", art }: {
   eyebrow: string;
   title: React.ReactNode;
   intro?: React.ReactNode;
   children?: React.ReactNode;
+  tone?: HeroTone;
+  art?: ArtName;
 }) {
   return (
-    <section className="page-hero">
+    <section className={`page-hero page-hero--${tone}`}>
       <div className="container page-hero-inner">
-        <span className="eyebrow">{eyebrow}</span>
-        <h1>{title}</h1>
-        {intro && <p className="lead">{intro}</p>}
-        {children}
+        <div className="page-hero-text">
+          <span className="eyebrow">{eyebrow}</span>
+          <h1>{title}</h1>
+          {intro && <p className="lead">{intro}</p>}
+          {children}
+        </div>
+        {art && <Art name={art} className="page-hero-art" />}
       </div>
     </section>
   );
