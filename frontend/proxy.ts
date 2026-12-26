@@ -55,11 +55,11 @@ function route(request: NextRequest): NextResponse {
     target.pathname = section === "not-found" ? "/_not-a-page" : section;
   }
 
-  // /admin → the inbox as a bare redirect. A page-level redirect() sends a full
+  // /admin → the overview as a bare redirect. A page-level redirect() sends a full
   // HTML page (ZAP 10044 "Big Redirect"); Next writes the target URL as the
   // body here, so label it (ZAP 10019 "Content-Type Header Missing").
   if (!target && request.nextUrl.pathname === "/admin") {
-    const response = NextResponse.redirect(new URL("/admin/enquiries", request.url), 307);
+    const response = NextResponse.redirect(new URL("/admin/overview", request.url), 307);
     response.headers.set("Content-Type", "text/plain; charset=utf-8");
     return response;
   }

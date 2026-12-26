@@ -36,7 +36,7 @@ export default function SetupForm() {
     try {
       const result = await request<StaffUser>("/setup", { method: "POST", body: formValues(event.currentTarget) });
       setUser(result.data);
-      router.replace("/admin/enquiries");
+      router.replace("/admin/overview");
     } catch (e) {
       if (e instanceof AdminApiError) {
         setFields(e.fields);

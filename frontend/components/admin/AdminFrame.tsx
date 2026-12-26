@@ -1,25 +1,34 @@
-import Link from "next/link";
-import Logo from "@/components/Logo";
+"use client";
 
-/** Chrome for the signed-out screens (sign in, first-time setup). */
-export function AdminFrame({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
+import Link from "next/link";
+import { LogoMark } from "@/components/Logo";
+import { useAdmin } from "./AdminContext";
+
+/** The Paxofi mark and "Staff area" (D-038). */
+export function StaffBrand({ href, label }: { href: string; label: string }) {
   return (
-    <>
-      <header className="admin-bar">
-        <div className="admin-bar__inner">
-          <Link href="/" className="admin-brand" aria-label="Paxofi Technologies home">
-            <Logo tone="dark" />
-          </Link>
-          <span className="admin-badge">Staff area</span>
-        </div>
-      </header>
-      <main id="main" tabIndex={-1} className="admin-main admin-main--narrow">
-        <div className="form-card">
-          <h1 className="admin-title">{title}</h1>
-          {intro && <p className="admin-intro">{intro}</p>}
-          {children}
-        </div>
+    <Link href={href} className="staff-brand" aria-label={label}>
+      <LogoMark size={42} />
+      <span><b>Paxofi</b><small>Staff area</small></span>
+    </Link>
+  );
+}
+
+/** The signed-out screens (sign in, code, first-time setup, password reset): the city beside the form. */
+export function AdminFrame({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
+  const { scene } = useAdmin();
+  return (
+    <div className="signin">
+      <div className="signin__view" aria-hidden="true">
+        <div className="site staff-city">{scene}</div>
+        <p><span>People.</span> <span>Products.</span> <span>Possibilities.</span></p>
+      </div>
+      <main id="main" tabIndex={-1} className="signin__door">
+        <StaffBrand href="/" label="Paxofi Technologies home" />
+        <h1 className="admin-title">{title}</h1>
+        {intro && <p className="admin-intro">{intro}</p>}
+        {children}
       </main>
-    </>
+    </div>
   );
 }

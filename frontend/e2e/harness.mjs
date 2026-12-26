@@ -66,6 +66,19 @@ export function startHarness(port, { apiBase = API_BASE, env = {}, host = "127.0
 
 /** Fails with a readable list of WCAG 2.1 AA violations on the current page. */
 export async function assertAccessible(page, label = "") {
+  // Judge the page at rest: colours halfway through a transition are not what people read.
+  // First let a smooth scroll to a #section finish (the header changes on the way).
+  await page.evaluate(async () => {
+    for (let last = -1, still = 0, i = 0; still < 3 && i < 60; i++) {
+      still = scrollY === last ? still + 1 : 0;
+      last = scrollY;
+      await new Promise((done) => setTimeout(done, 50));
+    }
+  });
+  await page.evaluate(() => Promise.race([
+    Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))),
+    new Promise((done) => setTimeout(done, 3000)),
+  ]));
   // After a client-side redirect Next.js sets <title> a moment later; give it
   // up to 5 s. A page that never gets a title still fails below.
   await page.waitForFunction(() => document.title.trim() !== "", null, { timeout: 5000 }).catch(() => {});

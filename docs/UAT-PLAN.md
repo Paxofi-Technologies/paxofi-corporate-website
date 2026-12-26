@@ -71,13 +71,13 @@ Run after deploying the first release that includes `/admin` (from `20261003-4a3
 
 | # | Scenario | Steps | Expected | Result |
 |---|---|---|---|---|
-| S1 | First administrator | Guide Step 7: set `ADMIN_SETUP_TOKEN`, open `/admin/setup`, create your account, remove the token | You land in **Enquiries**; afterwards `/admin/setup` says setup is not available | |
+| S1 | First administrator | Guide Step 7: set `ADMIN_SETUP_TOKEN`, open `/admin/setup`, create your account, remove the token | You land on the **Overview**; afterwards `/admin/setup` says setup is not available | |
 | S2 | Wrong password | Sign out, sign in with a wrong password | "The email or password is incorrect."; nothing else is revealed | |
 | S3 | Inbox | Send a "UAT test" enquiry from `/contact`, then open **Enquiries** | It appears under **New** with name, email and the start of the message | |
 | S4 | Work an enquiry | Open it → **Reply by email** opens your mail app addressed to the sender → set status **Replied** | Status saved; the enquiry moves from **New** to **Replied** | |
-| S5 | Team member | **Users** → **Add a user** with role *Business Development* and a temporary password; sign in as them in a private window | They see **Enquiries** and **My account** only, not **Users** or **Audit log** | |
+| S5 | Team member | **Users** → **Add a user** with role *Business Development* and a temporary password; sign in as them in a private window | They see **Overview**, **Enquiries**, the **Website** pages and **My account**, not **Users** or **Audit log** | |
 | S6 | Leaver | As administrator, set that user to **Disabled** | Their private window is sent back to sign in on the next click; they cannot sign in again | |
-| S7 | Phone | Sign in on your phone | Pages fit the screen; the inbox scrolls sideways only inside the table | |
+| S7 | Phone | Sign in on your phone | Pages fit the screen; the menu opens from the button at the top left; only the recruitment board and wide tables scroll sideways, inside their own area | |
 | S8 | Audit | **Audit log** | Shows your sign-ins, the status change and the user changes, with names and times | |
 | S9 | Password | **My account** → change your password; sign in again with it | Works; the old password no longer does | |
 

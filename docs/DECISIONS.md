@@ -642,7 +642,7 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 
 ## D-036 — Illustrated website design; Mobile App Development and IT Consultation added (26 Dec 2026)
 
-**Decision (owner, 26 Dec 2026):** the first redesign preview is approved to be built into the real website. The owner also asked for a second design (an isometric campus) to compare, and the same day **chose this one, the waterfront city**. It replaces the V1 look (D-002, D-003) on paxofi.com; careers.paxofi.com followed the same day (D-037). The staff area keeps its current look until its own redesign is approved.
+**Decision (owner, 26 Dec 2026):** the first redesign preview is approved to be built into the real website. The owner also asked for a second design (an isometric campus) to compare, and the same day **chose this one, the waterfront city**. It replaces the V1 look (D-002, D-003) on paxofi.com; careers.paxofi.com followed the same day (D-037). The staff area followed too (D-038).
 
 - **Two services added:** *Mobile App Development* and *IT Consultation*. Migration 025 publishes them (`INSERT IGNORE`: staff edits are never overwritten), the built-in catalogue has the same wording, and Home (cards 5 and 6) and About (cards 7 and 8) have new page-text fields. Run the migration when releasing, otherwise /services keeps showing six.
 - **Look:** brand colours as full surfaces, a city that turns from night to morning on the home page, an illustration for every value, service and product, and the city at night in the footer. Everything is drawn in `frontend/lib/art.ts` as SVG; no stock pictures, no third-party files, no new dependency.
@@ -660,3 +660,17 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 - **What did not:** addresses, wording from Content → Page text → Careers, the roles from the staff area, the application questions and checks, opening and closing dates, staff test applications, campaign tags and certificates.
 - **Pictures for roles:** `roleLook()` in `lib/careers.ts` chooses one from words in the role's address. A role it does not know gets the team picture, so staff can add roles without a release.
 - **Fixed:** an unknown address on careers.paxofi.com showed the corporate menu, whose links do not exist there. It now shows the careers menu.
+
+
+## D-038 — The staff area in the new design, with an overview (26 Dec 2026)
+
+**Decision (owner, 26 Dec 2026):** the dashboard preview is approved to be built into the real staff area.
+
+- **Overview:** `/admin/overview` is the first page after signing in (`/admin` now leads there, not to the inbox). It shows what is waiting (new enquiries, applications to acknowledge, items due a review), website visits, applications by stage, the latest enquiries, and drafts and reviews. Each person sees only the areas their role allows, and an area that cannot be loaded says so without emptying the page. It uses the existing API; nothing changed in the backend or the database.
+- **Every page:** a side menu in groups with counts, a search of pages and actions (Ctrl K or Cmd K), the new look, and the waterfront city on the sign-in screens and the overview, where its light follows the time of day.
+- **Enquiries:** an enquiry opens in a panel over the inbox at the same address as before, so links in alert emails still work. Choosing a status saves it at once; there is no separate "Save status" button. Opening an enquiry is still recorded in the audit log.
+- **Recruitment:** opens as a board of the open stages; **List** shows the former table, with every stage including closed ones. Clicking a card shows the main facts and, with `recruitment.manage`, moves the stage at once. Scores, emails, notes, the CV and closing stay on the full application page.
+- **Content and Analytics:** products, services, industries, articles and pages are cards; page views per day are a line. "Show as a table" still lists every value.
+- **Unchanged:** roles and permissions, two-factor sign-in, sessions, the audit log and the Content-Security-Policy.
+- **Where it lives:** `frontend/app/admin/admin.css`, scoped to `.admin` and loaded only there; `components/admin/StaffShell.tsx` and `staff-nav.ts` hold the frame and menu. `prefers-reduced-motion` turns all movement off.
+- **Checks:** `assertAccessible` now waits for scrolling and transitions to finish, because it sometimes measured colours halfway through a change.
