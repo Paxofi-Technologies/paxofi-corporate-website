@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { ArtDefs } from "@/components/Art";
 import { PageHero } from "@/components/Sections";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -12,11 +13,12 @@ export const metadata: Metadata = { title: "Page not found", robots: { index: fa
 export default async function NotFound() {
   const site = await pageCopy("site");
   return (
-    <>
+    <div className="site">
       <a className="skip-link" href="#main">Skip to content</a>
+      <ArtDefs />
       <SiteHeader copy={site} />
       <main id="main" tabIndex={-1}>
-        <PageHero eyebrow="404" title="Page not found." intro="The page you requested does not exist or has moved.">
+        <PageHero tone="blue" art="idea" eyebrow="404" title="Page not found." intro="The page you requested does not exist or has moved.">
           <div className="actions">
             <Link className="button button--primary" href="/">
               <ArrowLeft size={18} aria-hidden="true" /> Return home
@@ -26,6 +28,6 @@ export default async function NotFound() {
         </PageHero>
       </main>
       <SiteFooter copy={site} />
-    </>
+    </div>
   );
 }

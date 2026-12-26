@@ -1,5 +1,6 @@
 import "@fontsource-variable/inter";
 import "./globals.css";
+import "./site.css";
 import type { Metadata, Viewport } from "next";
 import { SHARE_IMAGE, SITE, TAGLINE, siteUrl } from "@/lib/site";
 import { isStaging } from "@/lib/staging";

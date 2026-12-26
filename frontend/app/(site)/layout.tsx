@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
+import { ArtDefs } from "@/components/Art";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import SiteMotion from "@/components/SiteMotion";
 import { PageviewBeacon } from "@/components/PageviewBeacon";
 import { resolveApiBase } from "@/lib/contact";
 import { pageCopy } from "@/lib/page-copy-server";
@@ -12,11 +14,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const [requestHeaders, site] = await Promise.all([headers(), pageCopy("site")]);
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
   return (
-    <>
+    <div className="site">
       <a className="skip-link" href="#main">Skip to content</a>
+      <ArtDefs />
       <SiteHeader copy={site} />
       <main id="main" tabIndex={-1}>{children}</main>
       <SiteFooter copy={site} />
+      <SiteMotion />
       <PageviewBeacon apiBase={absoluteApiBase()} />
       <script
         type="application/ld+json"
@@ -24,7 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         // Static, build-time data only; never interpolate user input here.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
       />
-    </>
+    </div>
   );
 }
 

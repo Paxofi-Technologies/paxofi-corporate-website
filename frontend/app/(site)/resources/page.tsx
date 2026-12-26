@@ -19,7 +19,7 @@ export default async function Resources() {
 
   return (
     <>
-      <PageHero eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro} />
+      <PageHero tone="blue" art="consult" eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro} />
 
       <section className="section">
         <div className="container resource-groups">

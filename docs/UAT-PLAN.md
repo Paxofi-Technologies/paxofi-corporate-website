@@ -114,7 +114,7 @@ Run after deploying the release that includes **Content** in the staff area. Abo
 
 | # | Scenario | Steps | Expected | Result |
 |---|---|---|---|---|
-| C1 | Nothing changed by the upgrade | Open /products and /services | Same products and services and wording as before the release (6 services) | |
+| C1 | Nothing changed by the upgrade | Open /products and /services | Same products and services and wording as before the release (8 services since D-036) | |
 | C2 | Draft stays private | **Content** → Paxofi Pay → change the summary → **Save draft**; open /products in a private window | The preview shows the new wording; the website still shows the old wording | |
 | C3 | Publish | Back in the editor → **Publish**; reload /products | The new wording is on the website and on the home page | |
 | C4 | Undo | **Earlier versions** → restore the version before your change → **Publish** | The original wording is back on the website | |

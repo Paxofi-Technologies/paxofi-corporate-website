@@ -18,10 +18,10 @@ export default async function Services() {
   const [services, t] = await Promise.all([loadCatalog("services", resolveApiBase(process.env)), pageCopy("services")]);
   return (
     <>
-      <PageHero eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro} />
+      <PageHero tone="purple" art="software" eyebrow={t.hero_eyebrow} title={t.hero_title} intro={t.hero_intro} />
 
       <section className="section">
-        <div className="container grid grid-3">
+        <div className="container service-rows">
           {services.map((item) => (
             <ServiceCard key={item.slug} item={item} anchor />
           ))}

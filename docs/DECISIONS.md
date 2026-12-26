@@ -639,3 +639,13 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 - **Pod C** charter: the certificate verification page prototype became a usability and accessibility test of the live page (the page shipped in release 28). PKDMS only; no code.
 - **Delivered:** the template sentence and a test that checks it; the PIF-CAMPAIGN-POSTS discrepancy list marks the date item done.
 
+
+## D-036 — Illustrated website design; Mobile App Development and IT Consultation added (26 Dec 2026)
+
+**Decision (owner, 26 Dec 2026):** the first redesign preview is approved to be built into the real website. The owner also asked for a second design to compare, so **the final choice between the two is still open**; this build stays on its working branch until the owner confirms it. It replaces the V1 look (D-002, D-003) on paxofi.com only. careers.paxofi.com and the staff area keep their current look.
+
+- **Two services added:** *Mobile App Development* and *IT Consultation*. Migration 025 publishes them (`INSERT IGNORE`: staff edits are never overwritten), the built-in catalogue has the same wording, and Home (cards 5 and 6) and About (cards 7 and 8) have new page-text fields. Run the migration when releasing, otherwise /services keeps showing six.
+- **Look:** brand colours as full surfaces, a city that turns from night to morning on the home page, an illustration for every value, service and product, and the city at night in the footer. Everything is drawn in `frontend/lib/art.ts` as SVG; no stock pictures, no third-party files, no new dependency.
+- **Where it lives:** `frontend/app/site.css`, scoped to `.site`. The Content-Security-Policy is unchanged (`style-src 'self'`), so pictures use classes, never style attributes; `tests/art.test.ts` checks it. After changing the city, run `node --import tsx scripts/city-night.mjs` to redraw the footer picture.
+- **Editing:** all wording still comes from Content → Page text and the catalogue. The two "Card beside the headline" fields on Home are removed because the card is gone; both lines (D-034) still appear, as the "How we work" title and the footer sign-off. Home now also shows the Industries and Fellowship sections, which reuse the wording of the Industries and Careers pages. A new product without its own illustration shows its picture, or its icon.
+- **Motion:** content is never hidden waiting for a script; pictures off screen pause; the services list stops moving once used (WCAG 2.2.2); `prefers-reduced-motion` turns all movement off.

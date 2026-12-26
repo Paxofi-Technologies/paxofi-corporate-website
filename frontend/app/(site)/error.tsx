@@ -10,7 +10,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <section className="page-hero">
+    <section className="page-hero page-hero--plain">
       <div className="container page-hero-inner">
         <span className="eyebrow">Something went wrong</span>
         <h1>We couldn&apos;t load this page.</h1>

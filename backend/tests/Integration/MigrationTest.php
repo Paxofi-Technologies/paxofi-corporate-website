@@ -97,7 +97,22 @@ final class MigrationTest extends DatabaseTestCase
         self::applySqlFile($seed);
 
         self::assertSame(3, (int) self::scalar('SELECT COUNT(*) FROM products'), '2 from 004, PaxofiCloud from 018');
-        self::assertSame(6, (int) self::scalar('SELECT COUNT(*) FROM services'), '4 from 004, 2 more from 009');
+        self::assertSame(8, (int) self::scalar('SELECT COUNT(*) FROM services'), '4 from 004, 2 more from 009, 2 from 025');
+    }
+
+    public function testMobileAndConsultationServicesArePublishedAndKeepStaffEdits(): void
+    {
+        self::assertSame(
+            ['software-web-engineering', 'mobile-app-development', 'api-platform-development', 'product-strategy-prototyping', 'it-consultation', 'digital-transformation', 'cloud-infrastructure-foundations', 'digital-marketing-growth'],
+            self::$pdo->query("SELECT slug FROM services WHERE lifecycle_state = 'published' ORDER BY sort_order")->fetchAll(PDO::FETCH_COLUMN),
+        );
+        $original = (string) self::scalar("SELECT summary FROM services WHERE slug = 'it-consultation'");
+        self::$pdo->exec("UPDATE services SET summary = 'Edited by staff.' WHERE slug = 'it-consultation'");
+        $file = array_values(array_filter(self::migrationFiles(), static fn (string $f): bool => str_contains($f, 'mobile_and_it_consultation')))[0];
+        self::applySqlFile($file);
+
+        self::assertSame('Edited by staff.', self::scalar("SELECT summary FROM services WHERE slug = 'it-consultation'"), 'a re-import keeps edits');
+        self::$pdo->prepare("UPDATE services SET summary = ? WHERE slug = 'it-consultation'")->execute([$original]);
     }
 
     public function testCatalogMigrationMatchesTheWebsiteAndNeverOverwritesEdits(): void

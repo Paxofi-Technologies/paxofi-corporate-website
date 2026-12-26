@@ -36,7 +36,7 @@ test("an empty published list is respected (everything hidden)", async () => {
 
 test("the built-in copy matches the V1 site", () => {
   assert.deepEqual(FALLBACK_CATALOG.products.map((p) => [p.name, p.status]), [["Paxofi Pay", "planned"], ["PaxofiCloud", "in_development"], ["Paxofi Core Framework", "available"]]);
-  assert.equal(FALLBACK_CATALOG.services.length, 6);
+  assert.equal(FALLBACK_CATALOG.services.length, 8, "six V1 services and the two from D-036");
   assert.equal(FALLBACK_CATALOG.industries.length, 10);
   assert.deepEqual(parseCatalog({ data: [{ name: "", summary: "x" }] }), []);
 });
@@ -109,4 +109,13 @@ test("the built-in industries match migration 018 and link to built-in products 
     assert.ok(industry.related!.length >= 3, `${industry.slug} links its related items`);
   }
   assert.deepEqual(FALLBACK_CATALOG.industries.map((i) => i.slug), ["financial-services", "education", "healthcare", "retail-commerce", "logistics-transportation", "government", "agriculture", "manufacturing", "non-profit", "startups-smes"]);
+});
+
+test("the built-in Mobile App Development and IT Consultation services match migration 025 (D-036)", () => {
+  const sql = readFileSync(new URL("../../database/025_mobile_and_it_consultation_services.sql", import.meta.url), "utf8");
+  for (const slug of ["mobile-app-development", "it-consultation"]) {
+    const service = FALLBACK_CATALOG.services.find((s) => s.slug === slug);
+    assert.ok(service, slug);
+    assert.ok(sql.includes(`'${service.slug}', '${service.name}', '${service.icon}', '${service.summary}'`), `${slug} wording`);
+  }
 });

@@ -30,6 +30,15 @@ export default function SiteHeader({ copy = defaultCopy("site") }: { copy?: Page
   const open = openOn === pathname;
   const close = () => setOpenOn(null);
 
+  // Over a coloured hero the bar is see-through; once the page scrolls it becomes solid.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   // Escape closes the menu.
   useEffect(() => {
     if (!open) return;
@@ -41,7 +50,7 @@ export default function SiteHeader({ copy = defaultCopy("site") }: { copy?: Page
   }, [open]);
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-solid={scrolled || open}>
       <div className="container nav">
         <Link href="/" className="brand" aria-label="Paxofi Technologies — home">
           <Logo />

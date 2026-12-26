@@ -1,19 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChartColumn,
-  Cloud,
-  CodeXml,
-  Globe,
-  Layers,
-  Lightbulb,
-  Megaphone,
-  Users,
-} from "lucide-react";
-import { CatalogIcon } from "@/components/CatalogCards";
-import { LogoMark } from "@/components/Logo";
-import { CtaBand, IconCard, SectionHead } from "@/components/Sections";
+import { ArrowRight } from "lucide-react";
+import { Art } from "@/components/Art";
+import { CatalogIcon, ProductCard } from "@/components/CatalogCards";
+import HomeHero from "@/components/HomeHero";
+import { CtaBand, SectionHead } from "@/components/Sections";
+import ServiceSwitch from "@/components/ServiceSwitch";
+import ValuePanels from "@/components/ValuePanels";
 import { loadCatalog } from "@/lib/catalog";
 import { resolveApiBase } from "@/lib/contact";
 import { pageCopy } from "@/lib/page-copy-server";
@@ -23,58 +16,77 @@ export async function generateMetadata(): Promise<Metadata> {
   return { alternates: { canonical: "/" }, description: t.meta_description };
 }
 
-// Card icons and colours stay fixed; their words are edited in the staff area (D-015).
+// Pictures and colours stay fixed; their words are edited in the staff area (D-015).
 const values = [
-  { icon: Users, tone: "blue" },
-  { icon: Lightbulb, tone: "sky" },
-  { icon: ChartColumn, tone: "teal" },
-  { icon: Globe, tone: "purple" },
+  { art: "people", tone: "blue" },
+  { art: "idea", tone: "sky" },
+  { art: "solve", tone: "teal" },
+  { art: "globe", tone: "purple" },
 ] as const;
-const services = [CodeXml, Layers, Cloud, Megaphone];
-const approach = ["01", "02", "03"];
+const services = [
+  { art: "software", tone: "blue" },
+  { art: "product", tone: "lilac" },
+  { art: "infra", tone: "sky" },
+  { art: "growth", tone: "teal" },
+  { art: "mobile", tone: "deep" },
+  { art: "consult", tone: "purple" },
+] as const;
+const phases = ["build", "operate", "scale"] as const;
 
 export default async function Home() {
-  // Products are edited in the staff area (D-011); every other word on the page too (D-015).
-  const [products, t] = await Promise.all([loadCatalog("products", resolveApiBase(process.env)), pageCopy("home")]);
+  // Products and industries are edited in the staff area (D-011, D-022); every other word on the page too (D-015).
+  // The industries and fellowship sections reuse the wording of their own pages, so it is edited once.
+  const api = resolveApiBase(process.env);
+  const [products, industries, t, onProducts, onIndustries, onCareers] = await Promise.all([
+    loadCatalog("products", api), loadCatalog("industries", api), pageCopy("home"), pageCopy("products"), pageCopy("industries"), pageCopy("careers"),
+  ]);
   return (
     <>
-      <section className="hero">
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <span className="eyebrow eyebrow--on-dark">{t.hero_eyebrow}</span>
-            <h1>
-              {t.hero_title_start} <span className="text-sky">{t.hero_title_highlight}</span> {t.hero_title_end}
-            </h1>
-            <p className="hero-lead">{t.hero_lead}</p>
-            <div className="actions">
-              <Link className="button button--primary" href="/contact">
-                {t.hero_primary_button} <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <Link className="button button--ghost" href="/services">
-                {t.hero_secondary_button}
-              </Link>
-            </div>
-          </div>
-          <div className="hero-visual" aria-hidden="true">
-            <div className="hero-plane hero-plane--back" />
-            <div className="hero-plane hero-plane--front" />
-            <div className="hero-card">
-              <LogoMark size={72} />
-              <p className="hero-card-line">{t.hero_card_line}</p>
-              <p className="hero-card-sub">{t.hero_card_sub}</p>
-            </div>
-          </div>
+      <HomeHero scene={<Art name="city" />}>
+        <span className="eyebrow">{t.hero_eyebrow}</span>
+        <h1>
+          <span>{t.hero_title_start} {t.hero_title_highlight}</span> <span>{t.hero_title_end}</span>
+        </h1>
+        <p className="hero-lead">{t.hero_lead}</p>
+        <div className="actions">
+          <Link className="button button--light" href="/contact">
+            {t.hero_primary_button} <ArrowRight size={20} aria-hidden="true" />
+          </Link>
+          <Link className="button button--ghost" href="/services">{t.hero_secondary_button}</Link>
+        </div>
+      </HomeHero>
+
+      <section className="section">
+        <div className="container">
+          <SectionHead eyebrow={t.values_eyebrow} title={t.values_title} intro={t.values_intro} />
+          <ValuePanels
+            panels={values.map(({ art, tone }, i) => ({ title: t[`value_${i + 1}_title`], text: t[`value_${i + 1}_text`], tone, art: <Art name={art} /> }))}
+          />
+        </div>
+      </section>
+
+      <section className="section section--tint">
+        <div className="container">
+          <SectionHead eyebrow={t.services_eyebrow} title={t.services_title} intro={t.services_intro} />
+          <ServiceSwitch
+            services={services.map(({ art, tone }, i) => ({ title: t[`service_${i + 1}_title`], text: t[`service_${i + 1}_text`], tone, art: <Art name={art} /> }))}
+          />
+          <Link className="text-link section-link" href="/services">
+            {t.services_link} <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
-          <SectionHead eyebrow={t.values_eyebrow} title={t.values_title} intro={t.values_intro} />
-          <div className="grid grid-4">
-            {values.map(({ icon, tone }, i) => (
-              <IconCard key={i} icon={icon} title={t[`value_${i + 1}_title`]} tone={tone}>
-                {t[`value_${i + 1}_text`]}
-              </IconCard>
+          <SectionHead eyebrow={t.products_eyebrow} title={t.products_title} intro={onProducts.hero_intro} />
+          <div className="product-stack">
+            {products.map((item) => (
+              <ProductCard key={item.slug} item={item} anchor={false} headingLevel={3}>
+                <Link className="text-link" href={`/products#${item.slug}`}>
+                  More about {item.name} <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+              </ProductCard>
             ))}
           </div>
         </div>
@@ -82,55 +94,49 @@ export default async function Home() {
 
       <section className="section section--tint">
         <div className="container">
-          <SectionHead eyebrow={t.services_eyebrow} title={t.services_title} intro={t.services_intro} />
-          <div className="grid grid-4">
-            {services.map((icon, i) => (
-              <IconCard key={i} icon={icon} title={t[`service_${i + 1}_title`]}>
-                {t[`service_${i + 1}_text`]}
-              </IconCard>
-            ))}
-          </div>
-          <Link className="text-link section-link" href="/services">
-            {t.services_link} <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
-
-      <section className="section section--navy">
-        <div className="container">
-          <SectionHead eyebrow={t.products_eyebrow} title={t.products_title} />
-          <div className="grid grid-2">
-            {products.map(({ slug, icon, label, name, summary }) => (
-              <article className="product-card" key={slug}>
-                <span className="product-icon" aria-hidden="true">
-                  <CatalogIcon name={icon} size={28} />
-                </span>
-                {label && <span className="product-label">{label}</span>}
-                <h3>{name}</h3>
-                <p>{summary}</p>
-                <Link href="/products">
-                  More about {name} <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
           <SectionHead eyebrow={t.approach_eyebrow} title={t.approach_title} />
-          <ol className="steps">
-            {approach.map((step, i) => (
-              <li className="step" key={step}>
-                <span className="step-number" aria-hidden="true">
-                  {step}
-                </span>
+          <ol className="phases">
+            {phases.map((art, i) => (
+              <li className="phase" key={art}>
+                <Art name={art} />
                 <h3>{t[`step_${i + 1}_title`]}</h3>
                 <p>{t[`step_${i + 1}_text`]}</p>
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {industries.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <SectionHead eyebrow={onIndustries.hero_eyebrow} title={onIndustries.hero_title} intro={onIndustries.hero_intro} />
+            <ul className="sectors">
+              {industries.map((item) => (
+                <li key={item.slug}>
+                  <Link className="sector" href={`/industries/${item.slug}`}>
+                    <CatalogIcon name={item.icon} size={36} />
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section className="fellowship">
+        <div className="container fellowship__inner">
+          <div className="fellowship__text">
+            <span className="eyebrow">{onCareers.pif_eyebrow}</span>
+            <h2>{onCareers.pif_title}</h2>
+            <p>{onCareers.pif_text}</p>
+            <p className="fellowship__note">{onCareers.pif_point_5}</p>
+            <Link className="button button--light" href="/careers">
+              {onCareers.cta_button} <ArrowRight size={20} aria-hidden="true" />
+            </Link>
+          </div>
+          <Art name="team" />
         </div>
       </section>
 

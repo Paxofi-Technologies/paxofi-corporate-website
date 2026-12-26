@@ -51,11 +51,12 @@ export default function SiteFooter({ copy = defaultCopy("site") }: { copy?: Page
           </ul>
         </div>
       </div>
-      <div className="container footer-bottom">
-        <span>
-          © {new Date().getFullYear()} {SITE.legalName}. All rights reserved.
-        </span>
-        <span className="footer-signoff">{copy.footer_signoff}</span>
+      <p className="footer-signoff">{copy.footer_signoff}</p>
+      {/* Drawn by scripts/city-night.mjs. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="footer-city" src="/art/city-night.svg" alt="" width={1600} height={600} loading="lazy" decoding="async" />
+      <div className="footer-bottom">
+        <div className="container">© {new Date().getFullYear()} {SITE.legalName}. All rights reserved.</div>
       </div>
     </footer>
   );
