@@ -108,6 +108,22 @@ describe("careers site", () => {
     assert.equal((await fetch(`${BASE}/privacy`)).status, 200);
   });
 
+  test("a role opens when it is clicked the moment it scrolls into view", async () => {
+    for (const wait of [20, 60, 120]) {
+      const page = await newPage();
+      await page.goto(BASE, { waitUntil: "networkidle" });
+      const at = await page.getByRole("link", { name: ROLE.title }).evaluate((link) => {
+        link.scrollIntoView({ behavior: "instant", block: "center" });
+        const box = link.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      });
+      await page.waitForTimeout(wait);
+      await page.mouse.click(at.x, at.y);
+      await page.waitForURL(`**/roles/${ROLE.slug}`, { timeout: 5000 });
+      await page.context().close();
+    }
+  });
+
   test("a candidate applies with a CV and gets a reference", async () => {
     const page = await newPage();
     const seen = await mockApplyApi(page, { apply: () => ({ status: 201, body: { data: { reference: "PIF-7KQ3MZ", role: ROLE.title } } }) });
