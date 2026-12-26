@@ -93,6 +93,11 @@ printf '%s\n' "$VERSION ($COMMIT)" "SITE_URL=$SITE_URL" "API_URL (default)=$API_
 (cd "$WORK/pkg-fe" && zip -qr -X -y "$OUT_DIR/paxofi-corporate-website-$VERSION.zip" paxofi-corporate-website)
 
 step "phpMyAdmin database upgrade script"
+# Migrations use MariaDB-only syntax; this form also imports into MySQL.
+portable_sql() {
+    php -r 'require $argv[1]; echo Paxofi\CorporateWebsite\Database\PortableSql::rewrite((string) file_get_contents($argv[2]));' \
+        "$WORK/src/backend/src/Database/PortableSql.php" "$1"
+}
 SQL="$OUT_DIR/database-upgrade-$VERSION.sql"
 {
     echo "-- Paxofi Corporate Website — database upgrade $VERSION ($COMMIT)"
@@ -113,7 +118,7 @@ SQL="$OUT_DIR/database-upgrade-$VERSION.sql"
         if [[ "${version:0:3}" > "$BASELINE" ]]; then
             echo
             echo "-- ---------------------------------------------------------------- $version"
-            cat "$file"
+            portable_sql "$file"
             echo
             echo "INSERT IGNORE INTO schema_migrations (version, checksum, baseline) VALUES ('$version', '$checksum', 0);"
         else
@@ -146,7 +151,7 @@ INSTALL="$OUT_DIR/database-install-$VERSION.sql"
         checksum="$(sha256sum "$file" | cut -d' ' -f1)"
         echo
         echo "-- ---------------------------------------------------------------- $version"
-        cat "$file"
+        portable_sql "$file"
         echo
         echo "INSERT INTO schema_migrations (version, checksum, baseline) VALUES ('$version', '$checksum', 0);"
     done
