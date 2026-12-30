@@ -681,3 +681,15 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 - **Decision (product owner):** the website must work on both. An import on a MySQL server stopped at migration 005 with error 1064, because `ALTER TABLE … IF NOT EXISTS` exists only in MariaDB.
 - **How:** applied migrations are never edited. `Paxofi\CorporateWebsite\Database\PortableSql` rewrites those clauses when the runner applies them and when `package-release.sh` writes the phpMyAdmin files. Both servers get the same SQL, and it stays safe to import twice.
 - **Checks:** CI runs the integration tests on MariaDB 11.4 and MySQL 8.4.
+
+## D-040 — New logo "First Light" (30 Dec 2026)
+
+- **Decision (owner):** Brand Guidelines v1.1 replace the blue gradient P with "First Light", a blue sun rising out of a Navy P. "LTD" leaves the logo and stays in legal text only. This ends the interim logo of D-004.
+- **Artwork:** the controlled vector shapes are in `frontend/lib/logo.json`, copied unchanged from the guidelines. `components/Logo.tsx` and the preview images (`scripts/share-images.mjs`) use that file; `app/icon.svg` and the laptop in `lib/art.ts` carry the same mark.
+- **Which version where:** colour on white; white lettering with the blue sun on Navy (footer, staff menu, Products); all white on Paxofi Blue, purple and the city. No approved version suits sky blue or teal, so the menu bar is white from the start on those pages.
+- **Descriptor:** "People | Products | Possibilities" is no longer part of the logo; the footers show it as separate text directly under the logo, outside its clear space (owner, 30 Dec 2026).
+
+## D-041 — The page scroll bar in the brand colours (30 Dec 2026)
+
+- **Decision (owner):** the browser's vertical scroll bar shows the brand. The handle runs from Sky Blue to Paxofi Blue on a pale blue track, on both websites and in the staff area (`app/globals.css`).
+- **Limits:** Firefox allows only one flat colour, so it is Paxofi Blue there. Phones and tablets draw their own scroll bar, and high-contrast mode keeps the system's.

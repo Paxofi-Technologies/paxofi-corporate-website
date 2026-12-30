@@ -175,6 +175,30 @@ describe("public pages", () => {
 });
 
 describe("navigation", () => {
+  // Going from the see-through bar (white words) to a page whose bar is white from the
+  // start (D-040): the words must turn navy at once, never fade from white on white.
+  for (const from of ["/", "/about"]) test(`the menu stays readable on the way from ${from} to Industries`, async () => {
+    const page = await newPage({ viewport: { width: 1280, height: 800 } });
+    await page.goto(`${BASE}${from}`);
+    await page.evaluate(() => {
+      window.pale = [];
+      const look = () => {
+        const nav = document.querySelector(".site-header .nav");
+        if (document.querySelector("main .page-hero--sky")) {
+          const { color, backgroundColor } = getComputedStyle(nav);
+          window.pale.push([color, backgroundColor]);
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await page.locator("#primary-nav").getByRole("link", { name: "Industries" }).click();
+    await page.waitForFunction(() => window.pale.length > 45);
+    const colours = [...new Set((await page.evaluate(() => window.pale)).map(([color]) => color))];
+    assert.deepEqual(colours, ["rgb(10, 31, 68)"], "the words are navy in every frame");
+    await page.close();
+  });
+
   test("keyboard users can skip to the main content", async () => {
     const page = await newPage();
     await page.goto(BASE);

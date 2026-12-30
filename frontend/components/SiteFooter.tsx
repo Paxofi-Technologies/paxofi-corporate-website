@@ -10,7 +10,8 @@ export default function SiteFooter({ copy = defaultCopy("site") }: { copy?: Page
     <footer className="footer">
       <div className="container footer-grid">
         <div className="footer-brand">
-          <Logo tone="dark" descriptor />
+          <Logo tone="dark" />
+          <p className="brand-descriptor">People | Products | Possibilities</p>
           <p>{copy.footer_text}</p>
         </div>
         <nav aria-label="Footer">
