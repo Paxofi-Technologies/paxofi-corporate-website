@@ -64,26 +64,54 @@ export function startHarness(port, { apiBase = API_BASE, env = {}, host = "127.0
   };
 }
 
+/**
+ * Runs in the page: waits (up to 10 s) until nothing has scrolled or animated for 150 ms,
+ * then keeps watching. window.__movedWhileRead() says whether anything moved since.
+ */
+async function watchForRest() {
+  const moving = () => document.getAnimations().some((a) => a.playState === "running" && a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime));
+  let last = scrollY;
+  const moved = () => {
+    const now = scrollY !== last || moving();
+    last = scrollY;
+    return now;
+  };
+  for (let still = 0, began = performance.now(); still < 3 && performance.now() - began < 10000;) {
+    await new Promise((done) => setTimeout(done, 50));
+    still = moved() ? 0 : still + 1;
+  }
+  let changed = false;
+  const note = () => { changed = true; };
+  const events = ["scroll", "transitionrun", "animationstart"];
+  for (const name of events) document.addEventListener(name, note, true);
+  window.__movedWhileRead = () => {
+    for (const name of events) document.removeEventListener(name, note, true);
+    return changed || moved();
+  };
+}
+
+/** " (#fff on #06f, 4.8:1)" for a contrast finding, otherwise nothing. */
+function colours(node) {
+  const data = node.any.find((check) => check.id === "color-contrast")?.data;
+  return data?.fgColor ? ` (${data.fgColor} on ${data.bgColor}, ${data.contrastRatio}:1)` : "";
+}
+
 /** Fails with a readable list of WCAG 2.1 AA violations on the current page. */
 export async function assertAccessible(page, label = "") {
-  // Judge the page at rest: colours halfway through a transition are not what people read.
-  // First let a smooth scroll to a #section finish (the header changes on the way).
-  await page.evaluate(async () => {
-    for (let last = -1, still = 0, i = 0; still < 3 && i < 60; i++) {
-      still = scrollY === last ? still + 1 : 0;
-      last = scrollY;
-      await new Promise((done) => setTimeout(done, 50));
-    }
-  });
-  await page.evaluate(() => Promise.race([
-    Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))),
-    new Promise((done) => setTimeout(done, 3000)),
-  ]));
   // After a client-side redirect Next.js sets <title> a moment later; give it
   // up to 5 s. A page that never gets a title still fails below.
   await page.waitForFunction(() => document.title.trim() !== "", null, { timeout: 5000 }).catch(() => {});
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-  const summary = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  // Judge the page at rest: colours halfway through a transition are not what people read.
+  // A page can start to move while axe reads it (the header fades when a smooth scroll
+  // reaches the top), so such a reading is thrown away and taken again. The fifth counts whatever happens.
+  let results;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    await page.evaluate(watchForRest);
+    results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    if (!(await page.evaluate(() => window.__movedWhileRead()))) break;
+    console.log(`# ${label || page.url()}: the page moved while it was read (attempt ${attempt})`);
+  }
+  const summary = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ") + colours(n)).join(", ")}`);
   assert.deepEqual(summary, [], `WCAG 2.1 AA violations ${label}`);
 }
 
