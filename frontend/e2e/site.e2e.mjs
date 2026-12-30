@@ -7,7 +7,8 @@
 // E2E_BROWSER selects the engine (see harness.mjs).
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { API_BASE, assertAccessible, startHarness } from "./harness.mjs";
+import { chromium } from "playwright";
+import { API_BASE, BROWSER, assertAccessible, startHarness } from "./harness.mjs";
 
 const { base: BASE, newPage } = startHarness(Number(process.env.E2E_PORT || 3123));
 const CONTACT_URL = `${API_BASE}/forms/contact/submit`;
@@ -376,4 +377,49 @@ describe("site sections", () => {
     }
     assert.equal((await fetch(`${BASE}/careers`)).status, 200);
   });
+});
+
+// The page scroll bar in the brand colours (D-041). Only Chromium draws a styled scroll bar
+// (Firefox takes one flat colour, Safari on phones none), and Playwright normally hides scroll
+// bars, so this launches its own Chromium with them shown and reads the screen.
+describe("brand scroll bar", { skip: BROWSER !== "chromium" && "Chromium only" }, () => {
+  /** Opens the home page and returns the bar's width and its colours near the top (handle) and bottom (track). */
+  async function readScrollBar(contextOptions) {
+    const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined, ignoreDefaultArgs: ["--hide-scrollbars"] });
+    try {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce", ...contextOptions });
+      const page = await context.newPage();
+      await page.goto(BASE);
+      const width = await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
+      const shot = (await page.screenshot()).toString("base64");
+      const viewer = await context.newPage();
+      const colours = await viewer.evaluate(async ({ png, x }) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${png}`;
+        await image.decode();
+        const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+        const draw = canvas.getContext("2d");
+        draw.drawImage(image, 0, 0);
+        const at = (y) => Array.from(draw.getImageData(x, y, 1, 1).data.slice(0, 3));
+        return { handle: at(30), track: at(image.height - 30) };
+      }, { png: shot, x: 1280 - Math.max(1, Math.floor(width / 2)) });
+      return { width, ...colours };
+    } finally {
+      await browser.close();
+    }
+  }
+  const bluish = ([r, g, b]) => b - r >= 15;
+
+  for (const [name, options] of [
+    ["a computer with a mouse", {}],
+    // Windows laptops with a touch screen report touch as their main input to Chrome.
+    ["a laptop with a touch screen", { hasTouch: true }],
+  ]) {
+    test(`on ${name} the scroll bar is thick and Paxofi blue`, async () => {
+      const bar = await readScrollBar(options);
+      assert.ok(bar.width >= 18, `scroll bar is ${bar.width}px wide`);
+      assert.ok(bluish(bar.handle), `handle colour rgb(${bar.handle})`);
+      assert.ok(bluish(bar.track), `track colour rgb(${bar.track})`);
+    });
+  }
 });
