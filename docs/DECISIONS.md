@@ -688,3 +688,8 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 - **Artwork:** the controlled vector shapes are in `frontend/lib/logo.json`, copied unchanged from the guidelines. `components/Logo.tsx` and the preview images (`scripts/share-images.mjs`) use that file; `app/icon.svg` and the laptop in `lib/art.ts` carry the same mark.
 - **Which version where:** colour on white; white lettering with the blue sun on Navy (footer, staff menu, Products); all white on Paxofi Blue, purple and the city. No approved version suits sky blue or teal, so the menu bar is white from the start on those pages.
 - **Descriptor:** "People | Products | Possibilities" is no longer part of the logo; the footers show it as separate text directly under the logo, outside its clear space (owner, 30 Dec 2026).
+
+## D-041 — The page scroll bar in the brand colours (30 Dec 2026)
+
+- **Decision (owner):** the browser's vertical scroll bar shows the brand. The handle runs from Sky Blue to Paxofi Blue on a pale blue track, on both websites and in the staff area (`app/globals.css`).
+- **Limits:** Firefox allows only one flat colour, so it is Paxofi Blue there. Phones and tablets draw their own scroll bar, and high-contrast mode keeps the system's.
