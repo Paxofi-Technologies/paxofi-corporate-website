@@ -66,9 +66,9 @@
   .nav nav .nav-cta, .nav nav .nav-cta:hover { margin-left: 10px; min-height: 48px; padding: 0 20px; border-radius: 14px; background: var(--paxofi-blue); color: #fff; font-weight: 600; transition: transform 0.35s var(--ease); }
   .nav nav .nav-cta:hover { background: var(--blue-strong); transform: translateY(-2px); }
   /* The words turn navy at once: fading from white would be unreadable on a white page. */
-  .site-header[data-solid="true"] .nav { transition: padding 0.45s var(--ease), background-color 0.35s, box-shadow 0.35s; padding: 10px 10px 10px 20px; background: #fff; box-shadow: 0 10px 36px rgb(10 31 68 / 0.14); }
-  /* No approved logo version suits sky blue or teal, so there the bar is white from the start. */
-  &:has(main :is(.page-hero--sky, .page-hero--teal)) .site-header .nav { padding: 10px 10px 10px 20px; background: #fff; box-shadow: 0 10px 36px rgb(10 31 68 / 0.14); }
+  /* Sky blue and teal pages start with this bar, because no approved logo version suits those colours (D-040). */
+  .site-header[data-solid="true"] .nav,
+  &:has(main :is(.page-hero--sky, .page-hero--teal)) .site-header .nav { transition: padding 0.45s var(--ease), background-color 0.35s, box-shadow 0.35s; padding: 10px 10px 10px 20px; background: #fff; box-shadow: 0 10px 36px rgb(10 31 68 / 0.14); }
   &:has(main :is(.hero, .contact-hero, .page-hero--blue, .page-hero--purple, .page-hero--navy)) .site-header:not([data-solid="true"]) {
     .nav { color: #fff; }
     .logo :is(.logo-sun-from, .logo-sun-to) { stop-color: #fff; }
