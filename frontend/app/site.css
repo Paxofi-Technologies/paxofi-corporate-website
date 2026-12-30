@@ -414,6 +414,8 @@
   .footer ul { gap: 2px; }
   .footer-heading { font-size: 17px; }
   .footer .logo svg { height: 56px; }
+  /* The descriptor sits under the logo, outside its clear space (0.6 × its height). */
+  .footer .brand-descriptor { margin-top: 30px; color: #fff; }
   .footer-signoff { margin: clamp(56px, 8vw, 110px) 16px 0; text-align: center; text-wrap: balance; color: #fff; font-size: clamp(34px, 7vw, 104px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.05; text-transform: none; }
   .footer-city { width: 100%; height: clamp(260px, 37.5vw, 620px); margin-top: -1vw; object-fit: cover; object-position: 50% 100%; }
   .footer-bottom { display: block; margin: 0; padding: 18px 0; border: 0; background: #071a3a; font-size: 15px; }

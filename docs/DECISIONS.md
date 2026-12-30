@@ -687,4 +687,4 @@ Reviewed in the 30-day operational review (CW-OPS2-004) against actual UptimeRob
 - **Decision (owner):** Brand Guidelines v1.1 replace the blue gradient P with "First Light", a blue sun rising out of a Navy P. "LTD" leaves the logo and stays in legal text only. This ends the interim logo of D-004.
 - **Artwork:** the controlled vector shapes are in `frontend/lib/logo.json`, copied unchanged from the guidelines. `components/Logo.tsx` and the preview images (`scripts/share-images.mjs`) use that file; `app/icon.svg` and the laptop in `lib/art.ts` carry the same mark.
 - **Which version where:** colour on white; white lettering with the blue sun on Navy (footer, staff menu, Products); all white on Paxofi Blue, purple and the city. No approved version suits sky blue or teal, so the menu bar is white from the start on those pages.
-- **Descriptor:** "People | Products | Possibilities" is no longer part of the logo; the footers show it as separate text.
+- **Descriptor:** "People | Products | Possibilities" is no longer part of the logo; the footers show it as separate text directly under the logo, outside its clear space (owner, 30 Dec 2026).
