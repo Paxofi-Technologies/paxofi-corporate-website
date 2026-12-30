@@ -28,13 +28,12 @@
   /* Frame */
   .staff { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
   .staff-side { position: sticky; top: 0; z-index: 30; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: 22px 14px 0; overflow: hidden; background: var(--navy); color: #fff; }
-  .staff-brand { display: inline-flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; border-radius: 12px; }
-  .staff-brand span { display: grid; line-height: 1.05; }
-  .staff-brand b { font-size: 21px; letter-spacing: -0.03em; }
-  .staff-brand small { margin-top: 3px; font-size: 13px; font-weight: 500; }
+  .staff-brand { display: inline-flex; align-items: center; gap: 26px; color: inherit; text-decoration: none; border-radius: 12px; }
+  .staff-brand .logo svg { height: 42px; }
+  .staff-brand small { font-size: 14px; font-weight: 500; white-space: nowrap; }
   .staff-side .staff-brand { flex: none; margin: 0 10px 16px; }
+  .staff-side .staff-brand .logo svg { height: 38px; }
   .staff-side .staff-brand small { color: #b9cbec; }
-  .staff-side .staff-brand svg { padding: 5px; background: #fff; border-radius: 12px; }
   .staff-nav { position: relative; z-index: 1; overflow-y: auto; scrollbar-width: none; }
   .staff-nav ul { list-style: none; margin: 0; padding: 0; }
   .staff-nav__heading { margin: 0; padding: 16px 12px 6px; font-size: 13px; font-weight: 500; color: #9fb5dc; }

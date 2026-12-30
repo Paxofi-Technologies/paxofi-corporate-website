@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { LogoMark } from "@/components/Logo";
+import Logo from "@/components/Logo";
 import { useAdmin } from "./AdminContext";
 
-/** The Paxofi mark and "Staff area" (D-038). The spoken name is the visible text, then where the link goes. */
-export function StaffBrand({ href, to }: { href: string; to: string }) {
+/** The Paxofi logo and "Staff area" (D-038, D-040). The spoken name is the visible text, then where the link goes. */
+export function StaffBrand({ href, to, tone }: { href: string; to: string; tone?: "light" | "dark" }) {
   return (
     <Link href={href} className="staff-brand">
-      <LogoMark size={42} />
-      <span><b>Paxofi</b> <small>Staff area</small></span>
+      <Logo tone={tone} />
+      <small>Staff area</small>
       <span className="visually-hidden">: {to}</span>
     </Link>
   );

@@ -30,7 +30,8 @@ export default async function CareersChrome({ children }: { children: React.Reac
       <footer className="footer">
         <div className="container footer-grid">
           <div className="footer-brand">
-            <Logo tone="dark" descriptor />
+            <Logo tone="dark" />
+            <p className="brand-descriptor">People | Products | Possibilities</p>
             <p>The Paxofi Innovation Fellowship: remote, mentored and built on real projects. Join as a Fellow, Intern or Volunteer.</p>
           </div>
           <nav aria-label="Footer">
