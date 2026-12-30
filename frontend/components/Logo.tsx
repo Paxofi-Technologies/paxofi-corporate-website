@@ -1,51 +1,40 @@
 import { useId } from "react";
+import art from "@/lib/logo.json";
 
 type Props = {
-  /** "light" for light backgrounds (Navy wordmark), "dark" for Navy backgrounds (white wordmark). */
+  /** "light" on white, "dark" on Navy (white lettering, blue sun). The header switches by itself, see site.css. */
   tone?: "light" | "dark";
-  /** Show the PEOPLE | PRODUCTS | POSSIBILITIES descriptor under the wordmark. */
-  descriptor?: boolean;
   className?: string;
 };
 
-/** The Paxofi "P" mark: Paxofi Blue → Sky Blue gradient (Brand Guidelines v1.0 §3). */
-export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
-  const id = useId().replace(/:/g, "");
-  return (
-    <svg
-      className={className}
-      width={size}
-      height={size}
-      viewBox="0 0 48 48"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <linearGradient id={`pg-${id}`} x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#0047D6" />
-          <stop offset="0.55" stopColor="#0066FF" />
-          <stop offset="1" stopColor="#00B4FF" />
-        </linearGradient>
-      </defs>
-      <path
-        fill={`url(#pg-${id})`}
-        fillRule="evenodd"
-        d="M14 4h13a15 15 0 0 1 0 30h-6v6a6 6 0 0 1-12 0V9a5 5 0 0 1 5-5Zm7 10v10h6a5 5 0 0 0 0-10h-6Z"
-      />
-    </svg>
-  );
-}
-
-/** Full logo: mark + "Paxofi" wordmark + "Technologies LTD". */
-export default function Logo({ tone = "light", descriptor = false, className }: Props) {
+/**
+ * The primary logo, "First Light" (Brand Guidelines v1.1 §3, D-040). The shapes are the
+ * controlled artwork in lib/logo.json: never redraw, recolour or retype them. Lettering
+ * takes the text colour; the sun and the dot of the "i" are coloured in globals.css.
+ * Leave clear space of at least 0.66 × its height on every side.
+ */
+export default function Logo({ tone = "light", className }: Props) {
+  const id = `sun-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <span className={`logo logo--${tone}${className ? ` ${className}` : ""}`}>
-      <LogoMark className="logo-mark" />
-      <span className="logo-text">
-        <span className="logo-word">Paxofi</span>{" "}
-        <span className="logo-sub">Technologies LTD</span>
-        {descriptor && <span className="logo-descriptor">People | Products | Possibilities</span>}
-      </span>
+      <svg viewBox="0 -3 280.2 88.4" fill="currentColor" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={id} x1="40" y1="54" x2="70" y2="20" gradientUnits="userSpaceOnUse">
+            <stop className="logo-sun-from" offset="0" stopColor="#0066FF" />
+            <stop className="logo-sun-to" offset="1" stopColor="#00B4FF" />
+          </linearGradient>
+        </defs>
+        <g transform="translate(-16 -16)">
+          <path d={art.mark} />
+          <circle cx="55" cy="37" r="21" fill={`url(#${id})`} />
+        </g>
+        <g transform="translate(78 52.38) scale(0.72)">
+          <path d={art.word} />
+          <circle className="logo-dot" cx="273.33" cy="-69.26" r="7.38" fill="#0066FF" />
+        </g>
+        <path transform="translate(103.99 80)" d={art.sub} />
+      </svg>
+      <span className="visually-hidden">Paxofi Technologies</span>
     </span>
   );
 }

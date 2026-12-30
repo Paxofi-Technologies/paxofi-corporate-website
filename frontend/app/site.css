@@ -56,11 +56,8 @@
   /* Header: floats over the hero, then becomes a solid bar */
   .site-header { position: sticky; top: 0; z-index: 50; height: 0; background: none; border: 0; backdrop-filter: none; pointer-events: none; }
   .nav { pointer-events: auto; position: relative; top: 14px; height: auto; min-height: 68px; padding: 10px 0; border-radius: 24px; color: var(--navy); transition: padding 0.45s var(--ease), background-color 0.35s, box-shadow 0.35s, color 0.35s; }
-  .logo-word, .logo-sub { color: inherit; }
-  .logo-word { font-size: 24px; letter-spacing: -0.03em; }
-  .logo-sub { font-size: 13px; }
+  .nav .logo { color: inherit; }
   .nav .brand { color: inherit; border-radius: 12px; }
-  .nav .logo-mark { width: 40px; height: 40px; padding: 5px; background: #fff; border-radius: 12px; }
   .nav nav { gap: 2px; }
   .nav nav a, .nav nav a[aria-current="page"]:not(.nav-cta) { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: inherit; background: none; font-size: 16px; font-weight: 500; border-radius: 12px; }
   .nav nav a:not(.nav-cta):hover { background: none; }
@@ -70,10 +67,19 @@
   .nav nav .nav-cta:hover { background: var(--blue-strong); transform: translateY(-2px); }
   /* The words turn navy at once: fading from white would be unreadable on a white page. */
   .site-header[data-solid="true"] .nav { transition: padding 0.45s var(--ease), background-color 0.35s, box-shadow 0.35s; padding: 10px 10px 10px 20px; background: #fff; box-shadow: 0 10px 36px rgb(10 31 68 / 0.14); }
-  .site-header[data-solid="true"] .logo-mark { padding: 0; background: none; }
+  /* No approved logo version suits sky blue or teal, so there the bar is white from the start. */
+  &:has(main :is(.page-hero--sky, .page-hero--teal)) .site-header .nav { padding: 10px 10px 10px 20px; background: #fff; box-shadow: 0 10px 36px rgb(10 31 68 / 0.14); }
   &:has(main :is(.hero, .contact-hero, .page-hero--blue, .page-hero--purple, .page-hero--navy)) .site-header:not([data-solid="true"]) {
     .nav { color: #fff; }
+    .logo :is(.logo-sun-from, .logo-sun-to) { stop-color: #fff; }
+    .logo .logo-dot { fill: #fff; }
     .nav nav .nav-cta { background: #fff; color: var(--blue-strong); }
+  }
+  /* On Navy the approved version keeps the blue sun. */
+  &:has(main .page-hero--navy) .site-header:not([data-solid="true"]) {
+    .logo .logo-sun-from { stop-color: var(--paxofi-blue); }
+    .logo .logo-sun-to { stop-color: var(--sky-blue); }
+    .logo .logo-dot { fill: var(--sky-blue); }
   }
   .menu-toggle { width: 48px; height: 48px; border: 0; border-radius: 14px; }
   .menu-icon, .menu-icon::before, .menu-icon::after { width: 20px; height: 2.5px; transition: transform 0.3s var(--ease), top 0.3s var(--ease), background-color 0.2s; }
@@ -407,7 +413,7 @@
   .footer a:hover { color: #fff; }
   .footer ul { gap: 2px; }
   .footer-heading { font-size: 17px; }
-  .footer .logo-mark { width: 46px; height: 46px; padding: 6px; border-radius: 14px; background: #fff; }
+  .footer .logo svg { height: 56px; }
   .footer-signoff { margin: clamp(56px, 8vw, 110px) 16px 0; text-align: center; text-wrap: balance; color: #fff; font-size: clamp(34px, 7vw, 104px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.05; text-transform: none; }
   .footer-city { width: 100%; height: clamp(260px, 37.5vw, 620px); margin-top: -1vw; object-fit: cover; object-position: 50% 100%; }
   .footer-bottom { display: block; margin: 0; padding: 18px 0; border: 0; background: #071a3a; font-size: 15px; }
@@ -417,7 +423,7 @@
   .sector:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
 
   /* careers.paxofi.com (D-037) */
-  .careers-badge { margin-left: 12px; padding: 5px 12px; border-radius: 99px; background: var(--teal); color: var(--navy); font-size: 14px; font-weight: 600; }
+  .careers-badge { margin-left: 28px; padding: 5px 12px; border-radius: 99px; background: var(--teal); color: var(--navy); font-size: 14px; font-weight: 600; }
   .nav .brand { display: inline-flex; align-items: center; }
   .glance { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; font-size: 19px; font-weight: 600; }
   .glance li { display: flex; gap: 14px; align-items: flex-start; line-height: 1.4; }
@@ -586,11 +592,16 @@
     .sector { min-height: 150px; padding: 18px; font-size: 17px; }
     .hero .button { flex: 1 1 100%; }
     .application-form fieldset { grid-template-columns: minmax(0, 1fr); }
-    .careers-badge { margin-left: 8px; padding: 4px 10px; }
+    .brand:has(.careers-badge) .logo svg { height: 38px; }
+    .careers-badge { margin-left: 24px; padding: 4px 10px; }
     .product-list li { grid-template-columns: 60px minmax(0, 1fr); }
     .product-list :is(.product-status, p) { grid-column: 2; justify-self: start; }
     .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px 24px; }
   }
+}
+@media (max-width: 359px) {
+  .site .brand:has(.careers-badge) .logo svg { height: 29px; }
+  .site .careers-badge { margin-left: 18px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site, .site *, .site *::before, .site *::after { animation: none !important; transition: none !important; }

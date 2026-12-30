@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Users } from "lucide-react";
-import Logo, { LogoMark } from "@/components/Logo";
+import Logo from "@/components/Logo";
 import { CtaBand, IconCard, PageHero, SectionHead } from "@/components/Sections";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -39,12 +39,13 @@ test("CtaBand links to the contact page by default", () => {
   assert.match(html(<CtaBand title="T" text="t" href="/services" label="See services" />), /href="\/services">See services/);
 });
 
-test("the logo mark is decorative and its gradient ids are unique per instance", () => {
-  const markup = html(<><LogoMark /><LogoMark /></>);
+test("the logo drawing is decorative, its gradient ids are unique, and it never says LTD", () => {
+  const markup = html(<><Logo /><Logo /></>);
   assert.equal(markup.match(/aria-hidden="true"/g)?.length, 2);
   const ids = [...markup.matchAll(/linearGradient id="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, 2);
-  assert.match(html(<Logo />), /Paxofi/);
+  assert.match(html(<Logo />), />Paxofi Technologies<\/span>/);
+  assert.doesNotMatch(markup, /LTD/);
 });
 
 test("the header lists every main section and the contact call to action", () => {

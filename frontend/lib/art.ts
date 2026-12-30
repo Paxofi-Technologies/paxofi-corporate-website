@@ -237,7 +237,7 @@ export function drawing(name: ArtName): Drawing {
 
 /** Gradients and shapes the pictures share. */
 export const ART_DEFS = `
-<linearGradient id="pa-mark" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0047D6"/><stop offset=".55" stop-color="#0066FF"/><stop offset="1" stop-color="#00B4FF"/></linearGradient>
+<linearGradient id="pa-sun" x1="40" y1="54" x2="70" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0066FF"/><stop offset="1" stop-color="#00B4FF"/></linearGradient>
 <linearGradient id="pa-brand" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0066ff"/><stop offset="1" stop-color="#00b4ff"/></linearGradient>
 <linearGradient id="pa-sky" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00b4ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
 <linearGradient id="pa-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00b4ff" stop-opacity=".5"/><stop offset="1" stop-color="#00b4ff" stop-opacity="0"/></linearGradient>
@@ -248,7 +248,7 @@ export const ART_DEFS = `
 <radialGradient id="pa-halo"><stop offset="0" stop-color="#fff3d6" stop-opacity=".95"/><stop offset=".35" stop-color="#ffe9bd" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9bd" stop-opacity="0"/></radialGradient>
 <linearGradient id="pa-sunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe3a6"/></linearGradient>
 <clipPath id="pa-gclip"><circle cx="210" cy="152" r="98"/></clipPath>
-<symbol id="pa-p" viewBox="0 0 48 48"><path fill="url(#pa-mark)" fill-rule="evenodd" d="M14 4h13a15 15 0 0 1 0 30h-6v6a6 6 0 0 1-12 0V9a5 5 0 0 1 5-5Zm7 10v10h6a5 5 0 0 0 0-10h-6Z"/></symbol>`;
+<symbol id="pa-p" viewBox="6 16 80 80"><path fill="#0A1F44" d="M38.418 16.974A30 30 0 0 0 16 46V96H32V76H46A30 30 0 0 0 75.026 53.582A26 26 0 1 1 38.418 16.974Z"/><circle cx="55" cy="37" r="21" fill="url(#pa-sun)"/></symbol>`;
 
 /** The city at night as a stand-alone file: public/art/city-night.svg (scripts/city-night.mjs). */
 export function cityNightSvg(): string {
