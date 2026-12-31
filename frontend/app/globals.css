@@ -74,19 +74,23 @@ a {
   margin-inline: auto;
 }
 
-/* The browser's page scroll bar in the brand colours (D-041). Phones and tablets keep their own,
-   and so does high-contrast mode. Firefox has no ::-webkit-scrollbar and takes one flat colour. */
-@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+/* The browser's page scroll bar in the brand colours (D-041), thick enough to grab.
+   Every computer gets it, touch-screen laptops included: Chrome on those reports touch as the main
+   input, so a test for a mouse left them with the plain grey bar. Phones and tablets get a slim version
+   where the browser allows it (Chrome on Android); Safari on iPhone and iPad always draws its own,
+   and so does high-contrast mode. Firefox has no ::-webkit-scrollbar and takes one flat colour at its
+   own width. scrollbar-color must not reach Chromium: since Chrome 121 it switches these rules off. */
+@media (forced-colors: none) {
   html::-webkit-scrollbar {
-    width: 14px;
-    height: 14px;
+    width: 18px;
+    height: 18px;
   }
   html::-webkit-scrollbar-track {
     background: #e3ebf7;
   }
   html::-webkit-scrollbar-thumb {
-    min-height: 56px;
-    border: 3px solid #e3ebf7;
+    min-height: 64px;
+    border: 4px solid #e3ebf7;
     border-radius: 99px;
     background: linear-gradient(var(--sky-blue), var(--paxofi-blue) 45%) padding-box;
   }
@@ -98,6 +102,16 @@ a {
     html {
       scrollbar-color: var(--paxofi-blue) #e3ebf7;
     }
+  }
+}
+@media (forced-colors: none) and (hover: none) and (max-width: 1024px) {
+  html::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  html::-webkit-scrollbar-thumb {
+    min-height: 40px;
+    border-width: 0;
   }
 }
 
